@@ -68,15 +68,19 @@ function applySidePerspective(side) {
     const box = document.getElementById(elId);
     if (!box) return;
     box.innerHTML = `
-      <div style="font-size:1.35em;font-weight:700;letter-spacing:0.08em;color:var(--hs-terra)">
-        ${sideObj.teRole} కుటుంబం
+      <div class="hs-fam-eyebrow">${sideObj.enRole.toUpperCase()}&rsquo;S FAMILY</div>
+      <div class="hs-script hs-fam-title">The ${sideObj.parentsLine}</div>
+      <div class="hs-fam-list">
+        ${sideObj.familyMembers
+          .map(
+            (m) => `
+          <div class="hs-fam-member">
+            <div class="hs-fam-role">${m.role.toUpperCase()}</div>
+            <div class="hs-it hs-fam-name">${m.name}</div>
+          </div>`
+          )
+          .join('')}
       </div>
-      <div style="font-family:var(--font-display);font-size:2em;font-weight:700;color:var(--hs-navy);margin:0.15em 0 0.35em">
-        ${sideObj.parentsLine}
-      </div>
-      ${sideObj.familyMembers
-        .map((m) => `<div style="font-size:1.3em;color:var(--hs-muted);line-height:1.45"><strong>${m.role}:</strong> ${m.name}</div>`)
-        .join('')}
     `;
   };
   renderFamilyBox('family-box-left', primary);

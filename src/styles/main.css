@@ -1,12 +1,12 @@
 :root {
-  --hs-paper: #FBF5E9;
-  --hs-navy: #1E325C;
-  --hs-gold: #D49B38;
-  --hs-terra: #8C3A1B;
-  --hs-ink: #2A201E;
-  --hs-muted: #5F514A;
-  --hs-window: #E8DFCE;
-  --district-accent: #D49B38;
+  --hs-paper: #FAF1E2;
+  --hs-navy: #4A251B;
+  --hs-gold: #D98A2B;
+  --hs-terra: #A84A28;
+  --hs-ink: #341D16;
+  --hs-muted: #6E4A3A;
+  --hs-window: #EBD8BE;
+  --district-accent: #D98A2B;
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-te: 'Noto Serif Telugu', Georgia, serif;
@@ -112,10 +112,10 @@ img {
 }
 
 .hs-ganesha {
-  width: 78px;
-  height: 78px;
+  width: 172px;
+  height: 172px;
   object-fit: contain;
-  margin: 0 auto 8px;
+  margin: 0 auto 12px;
 }
 
 .hs-dev {
@@ -483,10 +483,10 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 
 /* Scene 1: Room */
 .hs-invite {
-  left: 36%;
-  top: 11%;
+  left: 25%;
+  top: 12%;
   transform: translate(-50%, 0);
-  width: 42em;
+  width: 38em;
 }
 
 .hs-invite .hs-dev { font-size: 2.1em; }
@@ -554,27 +554,63 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 /* Scene 3: Our Families */
 .hs-famhead {
   left: 50%;
-  top: 10%;
+  top: 8.5%;
   transform: translate(-50%, 0);
-  width: 60em;
+  width: 44em;
 }
 
 .hs-schead { font-size: 4.4em; }
 .hs-scsub { font-size: 1.9em; }
 
 .hs-fam {
-  top: 51.5%;
+  top: 50%;
   transform: translate(-50%, -50%);
-  width: 30em;
+  width: 24em;
 }
 
-.hs-fama { left: 28.75%; }
-.hs-famb { left: 72.75%; }
+.hs-fama { left: 23%; }
+.hs-famb { left: 78%; }
+
+.hs-fam-eyebrow {
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--hs-terra);
+  text-transform: uppercase;
+  margin-bottom: 0.15em;
+}
+
+.hs-fam-title {
+  font-size: 3.1em;
+  line-height: 1.1;
+  color: var(--hs-navy);
+  margin: 0 0 0.55em;
+}
+
+.hs-fam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+}
+
+.hs-fam-role {
+  font-size: 1.05em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hs-navy);
+  text-transform: uppercase;
+}
+
+.hs-fam-name {
+  font-size: 1.55em;
+  color: var(--hs-muted);
+  margin-top: 0.12em;
+}
 
 /* Scene 4: Our Moments (Rope + Polaroids) */
 .hs-galhead {
-  left: 45%;
-  top: 9.5%;
+  left: 50%;
+  top: 10%;
   transform: translate(-50%, -50%);
 }
 
@@ -626,6 +662,18 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
   color: var(--hs-navy);
 }
 
+.hs-muggu {
+  position: absolute;
+  left: 16%;
+  bottom: 4%;
+  width: 24em;
+  height: 24em;
+  transform: rotateX(58deg);
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 2px 6px rgba(52, 29, 22, 0.35));
+}
+
 /* Scene 5: The Festivities (Banners) */
 .hs-festhead {
   left: 17%;
@@ -639,11 +687,25 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
   z-index: 2;
 }
 
+.hs-musicians {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 58em;
+  max-width: 48%;
+  transform: translateX(-50%);
+  z-index: 1;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -4px 20px rgba(52, 29, 22, 0.25);
+  mask-image: linear-gradient(to top, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 82%, transparent 100%);
+}
+
 .hs-banner {
   position: absolute;
   top: 0;
   width: 23em;
-  height: 53em;
+  height: 40em;
   margin-left: -11.5em;
   background: url('/assets/scenes/banner.webp') center top / 100% 100% no-repeat;
   transform-origin: 50% 0;
@@ -651,7 +713,7 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 
 .hs-bt {
   position: absolute;
-  top: 27%;
+  top: 22%;
   left: 0;
   right: 0;
   padding: 0 2.3em;
@@ -708,10 +770,10 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 }
 
 .hs-wedding {
-  left: 85%;
-  top: 3.5%;
+  left: 80%;
+  top: 4.5%;
   transform: translate(-50%, 0);
-  width: 44em;
+  width: 40em;
 }
 
 .hs-wedding .hs-dev { font-size: 1.8em; }
