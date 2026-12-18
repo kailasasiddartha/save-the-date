@@ -85,7 +85,7 @@ export function initStoryScene() {
     }
 
     // Compute exact viewport-centered X offsets for every focal point (desktop & mobile)
-    const maxStripX = Math.max(0, stripTotalW - sceneW * 0.5 - vw * 0.5);
+    const maxStripX = Math.max(0, stripTotalW - vw);
     const centerAt = (sceneIdx, normX) => {
       const baseLeft = sceneIdx < 6 ? sceneIdx * sceneW : 6 * sceneW - 16 * em;
       return clampStripX(baseLeft + normX * sceneW - vw * 0.5, maxStripX);
@@ -116,7 +116,7 @@ export function initStoryScene() {
     const festEndX = isWide ? clampInScene(4, centerAt(4, 0.62)) : centerAt(4, 0.73);
     const mandapX = isWide ? sceneCenter(5, 0.5) : centerAt(5, 0.505);
     const weddingInfoX = isWide ? clampInScene(5, centerAt(5, 0.7)) : centerAt(5, 0.85);
-    const finalX = maxStripX;
+    const finalX = centerAt(6, 0.5);
 
     // 18% -> 100% normalized (u = 0..1) timeline stops
     focalStops = isWide
