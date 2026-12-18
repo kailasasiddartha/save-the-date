@@ -96,7 +96,7 @@ export const CONFIG = {
     {
       teTitle: 'నిశ్చితార్థం',
       enTitle: 'Engagement',
-      date: 'To be announced',
+      date: 'Mon, Dec 28, 2026',
       venue: 'Venue to be announced',
     },
     {
