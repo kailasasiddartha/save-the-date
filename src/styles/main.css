@@ -1,0 +1,967 @@
+:root {
+  --hs-paper: #FBF5E9;
+  --hs-navy: #1E325C;
+  --hs-gold: #D49B38;
+  --hs-terra: #8C3A1B;
+  --hs-ink: #2A201E;
+  --hs-muted: #5F514A;
+  --hs-window: #E8DFCE;
+  --district-accent: #D49B38;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-te: 'Noto Serif Telugu', Georgia, serif;
+  --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body[data-side='bride'] {
+  --district-accent: #1F6F5B;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--hs-paper);
+  color: var(--hs-ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.scroll-track {
+  position: relative;
+  width: 100%;
+}
+
+.hs-root {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--hs-paper);
+}
+
+/* ==========================================================================
+   1. Opening Cover (Split Floral Curtains)
+   ========================================================================== */
+.hs-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.hs-root.hs-gone .hs-cover {
+  display: none;
+}
+
+.hs-cvh {
+  position: absolute;
+  inset: 0;
+  background: var(--hs-paper) url('/assets/scenes/final.webp') center / cover no-repeat;
+  transition: transform 1.4s cubic-bezier(0.7, 0, 0.25, 1);
+}
+
+.hs-cvh.hs-l {
+  clip-path: inset(0 50% 0 0);
+}
+
+.hs-cvh.hs-r {
+  clip-path: inset(0 0 0 50%);
+}
+
+.hs-root.hs-open .hs-cvh.hs-l {
+  transform: translateX(-52%);
+}
+
+.hs-root.hs-open .hs-cvh.hs-r {
+  transform: translateX(52%);
+}
+
+.hs-cvc {
+  position: relative;
+  z-index: 2;
+  width: min(560px, 100%);
+  padding: 24px;
+  text-align: center;
+  transition: opacity 0.6s ease, transform 0.8s ease;
+}
+
+.hs-root.hs-open .hs-cvc {
+  opacity: 0;
+  transform: scale(1.04);
+}
+
+.hs-ganesha {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  margin: 0 auto 8px;
+}
+
+.hs-dev {
+  margin: 0 0 4px;
+  font-family: var(--font-te);
+  font-weight: 700;
+  color: var(--hs-terra);
+}
+
+.hs-it {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--hs-muted);
+}
+
+.hs-cvnames {
+  margin: 6px 0 8px;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 7vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--hs-navy);
+}
+
+.hs-amp {
+  color: var(--hs-gold);
+  font-style: italic;
+}
+
+.hs-caps {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hs-navy);
+}
+
+.hs-cvmeta {
+  font-size: 0.8rem;
+  color: var(--hs-muted);
+  margin-bottom: 20px;
+}
+
+.hs-openbtn,
+.hs-mapbtn {
+  min-height: 44px;
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--hs-navy);
+  color: #FFF4DE;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.hs-sides {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.hs-sidelbl {
+  font-size: 0.76rem;
+  color: var(--hs-muted);
+}
+
+.hs-sidebtn {
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(30, 50, 92, 0.25);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--hs-navy);
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hs-sidebtn.is-active {
+  background: var(--hs-navy);
+  color: #FFF4DE;
+  border-color: var(--hs-navy);
+}
+
+/* ==========================================================================
+   2. Stage & Layers (1em = 1vh coordinate system)
+   ========================================================================== */
+.hs-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hs-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.hs-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hs-ov {
+  position: absolute;
+  z-index: 3;
+}
+
+.hs-txt {
+  text-align: center;
+}
+
+/* Layer A: Street */
+.hs-street {
+  z-index: 3;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hs-district-pill {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 14px));
+  left: 14px;
+  max-width: calc(100vw - 28px);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(251, 245, 233, 0.92);
+  border: 1px solid var(--district-accent);
+  font-size: clamp(11px, 1.3vw, 13px);
+  font-weight: 700;
+  color: var(--hs-navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hs-bdot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--district-accent);
+}
+
+.hs-sky {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  text-align: center;
+}
+
+.hs-sky-dev {
+  font-size: 2em;
+  color: #13213F;
+  text-shadow: 0 1px 10px rgba(251, 245, 233, 0.9);
+}
+
+.hs-script {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 700;
+  color: var(--hs-navy);
+}
+
+.hs-invited {
+  font-size: clamp(2.1rem, 5.2vw, 3.8rem);
+  color: #13213F;
+  text-shadow:
+    0 2px 18px rgba(251, 245, 233, 0.98),
+    0 0 10px rgba(251, 245, 233, 0.95);
+}
+
+.hs-swipe-cue {
+  position: fixed;
+  bottom: max(70px, calc(env(safe-area-inset-bottom, 14px) + 56px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(19, 33, 63, 0.72);
+  color: #FFF4DE;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+/* Layer C: Facade & 3D Swinging Doors */
+.hs-facade {
+  z-index: 4;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hs-fsign {
+  left: 36.3%;
+  top: 12.2%;
+  width: 27.4%;
+  height: 11.1%;
+  display: grid;
+  place-items: center;
+  background: #F5EBD8;
+  border: 2px solid #B68438;
+  font-family: var(--font-te);
+  font-weight: 700;
+  font-size: 3.4em;
+  color: #3D2514;
+}
+
+.hs-doorway {
+  left: 39.6%;
+  top: 44.05%;
+  width: 20.8%;
+  height: 42.45%;
+  perspective: 1800px;
+}
+
+.hs-leaf {
+  position: absolute;
+  top: 0;
+  width: 50.5%;
+  height: 100%;
+  backface-visibility: hidden;
+  background: linear-gradient(180deg, #7C4422 0%, #552B14 55%, #3E1D0C 100%);
+  border: 2px solid #B68438;
+  box-shadow: inset 0 0 0 6px rgba(45, 20, 8, 0.45);
+}
+
+.hs-leaf::before {
+  content: '';
+  position: absolute;
+  inset: 12% 16%;
+  border: 2px solid rgba(212, 155, 56, 0.55);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(255, 215, 145, 0.08), rgba(0, 0, 0, 0.16));
+}
+
+.hs-leaf::after {
+  content: '';
+  position: absolute;
+  top: 52%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid #D49B38;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.hs-leaf.hs-l {
+  left: 0;
+  transform-origin: 0 50%;
+}
+
+.hs-leaf.hs-l::after {
+  right: 12%;
+}
+
+.hs-leaf.hs-r {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+
+.hs-leaf.hs-r::after {
+  left: 12%;
+}
+
+/* Groom side (Nizamabad) — aligned to real house entrance illustration */
+body[data-side='groom'] .hs-fsign {
+  left: 38.4%;
+  top: 10.0%;
+  width: 23.1%;
+  height: 9.0%;
+  background: transparent;
+  border: none;
+  font-size: 2.55em;
+}
+
+body[data-side='groom'] .hs-doorway {
+  left: 40.3%;
+  top: 41.2%;
+  width: 19.4%;
+  height: 41.5%;
+}
+
+body[data-side='groom'] .hs-leaf {
+  background:
+    linear-gradient(180deg, #8B4E24 0%, #6F3A17 50%, #562A0F 100%);
+  border: 1.5px solid #4A240C;
+  box-shadow:
+    inset 0 0 0 3px rgba(62, 28, 10, 0.55),
+    inset 0 2px 10px rgba(255, 200, 130, 0.14);
+}
+
+/* Raised square carved panels at top & bottom (matching real photo) */
+body[data-side='groom'] .hs-leaf::before {
+  inset: 6% 18%;
+  border: 2px solid #4D240B;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg,
+      rgba(155, 92, 46, 0.85) 0%, rgba(110, 58, 24, 0.9) 14%,
+      transparent 14.5%, transparent 85.5%,
+      rgba(155, 92, 46, 0.85) 86%, rgba(92, 46, 18, 0.9) 100%);
+  box-shadow: inset 0 0 0 2px rgba(220, 165, 95, 0.18);
+}
+
+/* Curved half-oval carved center relief & vertical handle */
+body[data-side='groom'] .hs-leaf.hs-l::after {
+  top: 30%;
+  right: -2px;
+  width: 58%;
+  height: 40%;
+  border-radius: 999px 0 0 999px;
+  border: 5px solid #5B2E12;
+  border-right: none;
+  box-shadow: -2px 0 4px rgba(0, 0, 0, 0.28), inset 2px 0 3px rgba(255, 195, 120, 0.2);
+}
+
+body[data-side='groom'] .hs-leaf.hs-r::after {
+  top: 30%;
+  left: -2px;
+  width: 58%;
+  height: 40%;
+  border-radius: 0 999px 999px 0;
+  border: 5px solid #5B2E12;
+  border-left: none;
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.28), inset -2px 0 3px rgba(255, 195, 120, 0.2);
+}
+
+/* Layer B: Horizontal Strip & 7 Scenes */
+.hs-strip {
+  z-index: 2;
+  height: 100%;
+}
+
+.hs-scene {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Scene 1: Room */
+.hs-invite {
+  left: 36%;
+  top: 11%;
+  transform: translate(-50%, 0);
+  width: 42em;
+}
+
+.hs-invite .hs-dev { font-size: 2.1em; }
+.hs-invite .hs-lead { font-size: 1.9em; margin: 0.4em 0; }
+.hs-invite .hs-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 4.8em;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--hs-navy);
+}
+.hs-invite .hs-par { font-size: 1.6em; margin: 0.2em 0; }
+.hs-invite .hs-amp { font-size: 3.2em; margin: 0.1em 0; }
+.hs-rmdate { font-size: 1.5em; margin-top: 0.8em; }
+.hs-rmvenue { font-size: 1.3em; color: var(--hs-muted); margin-top: 0.2em; }
+
+/* Scene 2: Couple Portraits in Arches */
+.hs-cpphoto {
+  position: absolute;
+  overflow: hidden;
+  background: var(--hs-window);
+  z-index: 2;
+  border-radius: 50% 50% 0 0;
+}
+
+.hs-cpphoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+.hs-cpa {
+  left: 26.7%;
+  top: 20.91%;
+  width: 16.17%;
+  height: 50.07%;
+}
+
+.hs-cpb {
+  left: 57.13%;
+  top: 20.83%;
+  width: 16.17%;
+  height: 50.15%;
+}
+
+.hs-cpname {
+  top: 76.5%;
+  transform: translate(-50%, -50%);
+  width: 34em;
+}
+
+.hs-cpna { left: 34.8%; }
+.hs-cpnb { left: 65.2%; }
+.hs-cpname .hs-caps { font-size: 1.15em; color: var(--hs-terra); }
+.hs-cpname .hs-name {
+  margin: 0.15em 0 0;
+  font-family: var(--font-display);
+  font-size: 3.1em;
+  font-weight: 700;
+  color: var(--hs-navy);
+}
+
+/* Scene 3: Our Families */
+.hs-famhead {
+  left: 50%;
+  top: 10%;
+  transform: translate(-50%, 0);
+  width: 60em;
+}
+
+.hs-schead { font-size: 4.4em; }
+.hs-scsub { font-size: 1.9em; }
+
+.hs-fam {
+  top: 51.5%;
+  transform: translate(-50%, -50%);
+  width: 30em;
+}
+
+.hs-fama { left: 28.75%; }
+.hs-famb { left: 72.75%; }
+
+/* Scene 4: Our Moments (Rope + Polaroids) */
+.hs-galhead {
+  left: 45%;
+  top: 9.5%;
+  transform: translate(-50%, -50%);
+}
+
+.hs-light {
+  color: #FFF4DE;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.hs-rope {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.hs-pols {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+
+.hs-pol {
+  position: absolute;
+  top: 38.4%;
+  width: 21em;
+  margin-left: -10.5em;
+  padding: 0.85em 0.85em 1.2em;
+  background: #FFFAF1;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  transform-origin: 50% -1.4em;
+  text-align: center;
+}
+
+.hs-pol img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.hs-pol .hs-cap {
+  margin: 0.45em 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.8em;
+  color: var(--hs-navy);
+}
+
+/* Scene 5: The Festivities (Banners) */
+.hs-festhead {
+  left: 17%;
+  top: 3.5%;
+  transform: translate(-50%, 0);
+}
+
+.hs-banners {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.hs-banner {
+  position: absolute;
+  top: 0;
+  width: 23em;
+  height: 53em;
+  margin-left: -11.5em;
+  background: url('/assets/scenes/banner.webp') center top / 100% 100% no-repeat;
+  transform-origin: 50% 0;
+}
+
+.hs-bt {
+  position: absolute;
+  top: 27%;
+  left: 0;
+  right: 0;
+  padding: 0 2.3em;
+  text-align: center;
+}
+
+.hs-bt .hs-te {
+  margin: 0 0 0.3em;
+  font-family: var(--font-te);
+  font-size: 1.5em;
+  font-weight: 700;
+  color: var(--hs-terra);
+}
+
+.hs-bt h3 {
+  margin: 0 0 0.4em;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 2.8em;
+  color: var(--hs-navy);
+}
+
+.hs-bt p {
+  margin: 0.2em 0;
+  font-size: 1.35em;
+  color: var(--hs-muted);
+}
+
+/* Scene 6: Grand Mandap */
+.hs-petals {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hs-fire {
+  left: 50.5%;
+  top: 86.5%;
+  width: 9em;
+  height: 9em;
+  margin-left: -4.5em;
+  margin-top: -4.5em;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 220, 130, 0.55) 0%, transparent 70%);
+  animation: fireGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes fireGlow {
+  from { opacity: 0.45; }
+  to { opacity: 0.9; }
+}
+
+.hs-wedding {
+  left: 85%;
+  top: 3.5%;
+  transform: translate(-50%, 0);
+  width: 44em;
+}
+
+.hs-wedding .hs-dev { font-size: 1.8em; }
+.hs-wedding .hs-wdate { font-size: 1.5em; margin-top: 0.4em; }
+.hs-wedding .hs-wtime { font-size: 1.7em; margin: 0.2em 0; }
+.hs-wedding .hs-wvenue { font-size: 1.3em; color: var(--hs-muted); margin-bottom: 0.6em; }
+.hs-cd {
+  display: flex;
+  justify-content: center;
+  gap: 1.2em;
+  font-size: 1.5em;
+  color: var(--hs-navy);
+  margin-bottom: 0.8em;
+}
+.hs-mapbtn {
+  font-size: 1.25em;
+  padding: 0.65em 1.5em;
+}
+
+/* Scene 7: Closing Floral Card */
+.hs-final {
+  mask-image: linear-gradient(90deg, transparent, #000 16em);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16em);
+}
+
+.hs-finaltext {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 43em;
+}
+
+.hs-finaltext .hs-dev { font-size: 1.9em; }
+.hs-finaltext .hs-lead { font-size: 1.8em; margin: 0.2em 0; }
+.hs-fnames {
+  margin: 0.1em 0;
+  font-family: var(--font-display);
+  font-size: 4.5em;
+  font-weight: 700;
+  color: var(--hs-navy);
+}
+.hs-fcomp { font-size: 1.6em; margin-bottom: 0.9em; }
+.hs-factions {
+  display: flex;
+  justify-content: center;
+  gap: 1em;
+  margin-bottom: 1em;
+}
+.hs-factions .hs-openbtn,
+.hs-outbtn {
+  font-size: 1.25em;
+  padding: 0.65em 1.4em;
+  border-radius: 999px;
+}
+.hs-outbtn {
+  border: 1.5px solid var(--hs-navy);
+  background: transparent;
+  color: var(--hs-navy);
+  font-weight: 700;
+  cursor: pointer;
+}
+.hs-rcard.hs-vcard {
+  max-width: 34em;
+  margin: 0 auto 0.9em;
+  padding: 0.95em 1.2em;
+}
+.hs-rcard .hs-vaddr {
+  margin-top: 0.2em;
+  font-size: 1.15em;
+  opacity: 0.85;
+}
+.hs-vlink {
+  display: inline-block;
+  margin-top: 0.55em;
+}
+.hs-rcard {
+  padding: 0.8em;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(30, 50, 92, 0.16);
+}
+.hs-rcard h4 { margin: 0 0 0.2em; font-size: 1.35em; color: var(--hs-navy); }
+.hs-rcard p { margin: 0; font-size: 1.25em; color: var(--hs-muted); }
+.hs-flinks {
+  display: flex;
+  justify-content: center;
+  gap: 1.8em;
+}
+.hs-lnk {
+  border: none;
+  background: transparent;
+  color: var(--hs-navy);
+  font-size: 1.3em;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Bottom HUD
+   ========================================================================== */
+.hs-hud {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(480px, calc(100% - 24px));
+  height: 44px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(251, 245, 233, 0.92);
+  border: 1px solid rgba(30, 50, 92, 0.2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.hs-root.hs-open .hs-hud {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hs-playbtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 50, 92, 0.25);
+  background: #FFFFFF;
+  color: var(--hs-navy);
+  cursor: pointer;
+}
+
+.hs-track {
+  position: relative;
+  flex: 1;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.hs-track-rail {
+  width: 100%;
+  height: 5px;
+  border-radius: 5px;
+  background: rgba(30, 50, 92, 0.18);
+  overflow: hidden;
+}
+
+.hs-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--hs-navy);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.hs-thumb {
+  position: absolute;
+  left: 0%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--hs-navy);
+  border: 2px solid #FFF4DE;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 0.12s ease;
+}
+
+.hs-track:hover .hs-thumb,
+.hs-track:active .hs-thumb {
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.hs-rsvpbtn {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: none;
+  background: var(--hs-navy);
+  color: #FFF4DE;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Modal & Toast */
+.hs-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(19, 33, 63, 0.72);
+}
+.hs-modal[hidden] { display: none; }
+.hs-mcard {
+  width: min(100%, 420px);
+  border-radius: 20px;
+  background: var(--hs-paper);
+  border: 2px solid var(--hs-gold);
+  padding: 1.25rem;
+}
+.hs-mhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.hs-mhead h2 { margin: 0; font-family: var(--font-display); color: var(--hs-navy); }
+.hs-mclose {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 50, 92, 0.25);
+  background: transparent;
+  cursor: pointer;
+}
+.hs-rsvpform { display: grid; gap: 0.85rem; }
+.hs-rsvpform label { display: grid; gap: 0.3rem; font-size: 0.82rem; font-weight: 600; color: var(--hs-navy); }
+.hs-rsvpform input, .hs-rsvpform select {
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid rgba(30, 50, 92, 0.25);
+  background: #FFFFFF;
+}
+.hs-toast {
+  position: fixed;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  background: var(--hs-navy);
+  color: #FFF4DE;
+  font-size: 0.82rem;
+  font-weight: 600;
+}

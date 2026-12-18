@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+
+# Environment & editor
+.env
+.env.*
+.vscode/
+.idea/
+
+# Local reference folders & large demo recordings
+dheeraj and sri varsha/
+needed things/
+*.mp4

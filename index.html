@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Dheeraj &amp; Sri Varsha — Save the Date</title>
+    <meta name="description" content="Medak × Nizamabad Celebration — Monday, December 28, 2026." />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Dheeraj Konda & Dacha Sri Varsha Gupta — Save the Date" />
+    <meta property="og:description" content="Monday, December 28, 2026 • Medak × Nizamabad" />
+    <meta property="og:image" content="./assets/people/family.jpg" />
+
+    <meta name="theme-color" content="#FBF5E9" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Noto+Serif+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body data-side="groom">
+    <div id="scroll-track" class="scroll-track">
+      <div class="hs-root hs-jodhpur" id="hs-root">
+        <!-- =================================================================
+             1. OPENING COVER (Split Curtains)
+             ================================================================= -->
+        <div class="hs-cover" id="hs-cover">
+          <div class="hs-cvh hs-l" aria-hidden="true"></div>
+          <div class="hs-cvh hs-r" aria-hidden="true"></div>
+
+          <div class="hs-cvc">
+            <img src="./assets/scenes/ganesha.webp" alt="Sri Ganesha" class="hs-ganesha" />
+            <p class="hs-dev" lang="te" id="cover-invocation">॥ శ్రీ గణేశాయ నమః ॥</p>
+            <p class="hs-it hs-lead">together with their families</p>
+
+            <h1 class="hs-cvnames">
+              <span id="cover-groom">Dheeraj</span>
+              <span class="hs-amp">&amp;</span>
+              <span id="cover-bride">Sri Varsha</span>
+            </h1>
+
+            <p class="hs-caps hs-cvmeta" id="cover-meta">MONDAY, DECEMBER 28, 2026 • ENGAGEMENT CELEBRATION</p>
+
+            <button type="button" class="hs-openbtn" id="open-invite-btn">
+              OPEN INVITATION
+            </button>
+
+            <div class="hs-sides" role="group" aria-label="Select family perspective">
+              <span class="hs-sidelbl">Invitation from:</span>
+              <button type="button" class="hs-sidebtn is-active" data-side="groom" id="btn-side-groom">
+                Groom side
+              </button>
+              <button type="button" class="hs-sidebtn" data-side="bride" id="btn-side-bride">
+                Bride side
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- =================================================================
+             2. PINNED STAGE (Street -> 3D Facade Doors -> 7-Scene Strip)
+             ================================================================= -->
+        <div class="hs-stage" id="hs-stage">
+          <div class="hs-swipe-cue" id="swipe-cue">Swipe or scroll &rsaquo;&rsaquo;&rsaquo;</div>
+          <!-- Layer A: Street Pan (0% -> 10%) -->
+          <div class="hs-layer hs-street" id="hs-street">
+            <img id="street-bg-img" src="./assets/scenes/street.webp" alt="Telangana heritage street" class="hs-bg" />
+            <div class="hs-sky" id="hs-sky">
+              <p class="hs-dev hs-sky-dev" lang="te" id="sky-invocation">॥ శ్రీ గణేశాయ నమః ॥</p>
+              <p class="hs-script hs-invited">You're Invited</p>
+            </div>
+          </div>
+
+          <!-- Layer B: Horizontal 7-Scene Strip (10% -> 100%) -->
+          <div class="hs-layer hs-strip" id="hs-strip">
+            <!-- Scene 1: Interior Room -->
+            <section class="hs-scene hs-room" id="scene-room">
+              <img id="room-bg-img" src="./assets/scenes/room-clean.jpg" alt="Interior room" class="hs-bg" style="object-position: center top;" />
+              <div class="hs-ov hs-txt hs-invite">
+                <p class="hs-dev" lang="te" id="room-te-title"></p>
+                <p class="hs-it hs-lead">with their families, invite you to celebrate</p>
+                <p class="hs-name hs-ng" id="room-groom-name">Dheeraj Konda</p>
+                <p class="hs-it hs-par" id="room-groom-par">Konda Family</p>
+                <p class="hs-script hs-amp">&amp;</p>
+                <p class="hs-name hs-nb" id="room-bride-name">Dacha Sri Varsha Gupta</p>
+                <p class="hs-it hs-par" id="room-bride-par">Dacha Family</p>
+                <p class="hs-caps hs-rmdate" id="room-date"></p>
+                <p class="hs-caps hs-rmvenue" id="room-venue"></p>
+              </div>
+            </section>
+
+            <!-- Scene 2: Couple Portraits in Arches -->
+            <section class="hs-scene hs-couple" id="scene-couple">
+              <img src="./assets/scenes/couple.webp" alt="Twin golden portrait arches" class="hs-bg" />
+              <div class="hs-cpphoto hs-cpa">
+                <img id="arch-photo-left" src="./assets/people/groom.png" alt="Groom" />
+              </div>
+              <div class="hs-cpphoto hs-cpb">
+                <img id="arch-photo-right" src="./assets/people/bride.jpg" alt="Bride" />
+              </div>
+              <div class="hs-ov hs-txt hs-cpname hs-cpna">
+                <p class="hs-caps" id="arch-role-left">THE GROOM</p>
+                <p class="hs-name" id="arch-name-left">Dheeraj Konda</p>
+              </div>
+              <div class="hs-ov hs-txt hs-cpname hs-cpnb">
+                <p class="hs-caps" id="arch-role-right">THE BRIDE</p>
+                <p class="hs-name" id="arch-name-right">Dacha Sri Varsha Gupta</p>
+              </div>
+            </section>
+
+            <!-- Scene 3: Our Families -->
+            <section class="hs-scene hs-family" id="scene-family">
+              <img src="./assets/scenes/family.webp" alt="Twin family niches" class="hs-bg" />
+              <div class="hs-ov hs-txt hs-famhead">
+                <h2 class="hs-script hs-schead">Our Families</h2>
+                <p class="hs-it hs-scsub">two families, one celebration</p>
+              </div>
+              <div class="hs-ov hs-txt hs-fam hs-fama" id="family-box-left"></div>
+              <div class="hs-ov hs-txt hs-fam hs-famb" id="family-box-right"></div>
+            </section>
+
+            <!-- Scene 4: Our Moments (Rope + Swaying Polaroids) -->
+            <section class="hs-scene hs-gallery" id="scene-gallery">
+              <img src="./assets/scenes/gallery.webp" alt="Terrace lake view" class="hs-bg" />
+              <div class="hs-ov hs-txt hs-galhead">
+                <h2 class="hs-script hs-schead hs-light">Our Moments</h2>
+                <p class="hs-it hs-scsub hs-light">Medak × Nizamabad stories</p>
+              </div>
+              <svg class="hs-rope" viewBox="0 0 1885 800" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  d="M 240 275 Q 396 320 508 295 Q 622 330 735 295 Q 848 330 961 295 Q 1074 330 1187 295 Q 1300 330 1413 295 Q 1526 320 1645 275"
+                  fill="none"
+                  stroke="#8b6a48"
+                  stroke-width="3.2"
+                />
+              </svg>
+              <div class="hs-pols" id="polaroid-line"></div>
+            </section>
+
+            <!-- Scene 5: The Festivities (Unrolling Banners) -->
+            <section class="hs-scene hs-hall" id="scene-hall">
+              <img src="./assets/scenes/hall.webp" alt="Festivities courtyard" class="hs-bg" />
+              <div class="hs-ov hs-txt hs-festhead">
+                <h2 class="hs-script hs-schead">The Festivities</h2>
+                <p class="hs-it hs-scsub">Sannai Melam, traditions &amp; joy</p>
+              </div>
+              <div class="hs-banners" id="banners-row"></div>
+            </section>
+
+            <!-- Scene 6: Grand Mandap Finale -->
+            <section class="hs-scene hs-mandap" id="scene-mandap">
+              <img src="./assets/scenes/mandap.webp" alt="Grand Mandap courtyard" class="hs-bg" />
+              <canvas id="petals-canvas" class="hs-petals" aria-hidden="true"></canvas>
+              <div class="hs-ov hs-glow hs-fire" aria-hidden="true"></div>
+              <div class="hs-ov hs-txt hs-wedding">
+                <p class="hs-dev" lang="te" id="mandap-te-title"></p>
+                <h2 class="hs-script hs-schead" id="mandap-en-title">Engagement</h2>
+                <p class="hs-caps hs-wdate" id="mandap-date"></p>
+                <p class="hs-it hs-wtime" id="mandap-time"></p>
+                <p class="hs-caps hs-wvenue" id="mandap-venue"></p>
+                <div class="hs-cd" role="timer" aria-label="Countdown in IST">
+                  <span><strong id="cd-days">00</strong>d</span>
+                  <span><strong id="cd-hours">00</strong>h</span>
+                  <span><strong id="cd-minutes">00</strong>m</span>
+                  <span><strong id="cd-seconds">00</strong>s</span>
+                </div>
+                <button type="button" class="hs-mapbtn" id="view-map-btn">VIEW ON MAP ↗</button>
+              </div>
+            </section>
+
+            <!-- Scene 7: Closing Floral Card -->
+            <section class="hs-scene hs-final" id="scene-final">
+              <img src="./assets/scenes/final.webp" alt="Closing floral card" class="hs-bg" />
+              <div class="hs-ov hs-txt hs-finaltext">
+                <p class="hs-dev" lang="te">మీ రాకను ఆకాంక్షించేవారు</p>
+                <p class="hs-it hs-lead">we look forward to celebrating with you</p>
+                <h2 class="hs-name hs-fnames" id="closing-names">Dheeraj &amp; Sri Varsha</h2>
+                <p class="hs-it hs-fcomp" id="closing-compliments"></p>
+                <div class="hs-factions">
+                  <button type="button" class="hs-outbtn" id="add-calendar-btn">ADD TO CALENDAR</button>
+                </div>
+                <div class="hs-rcard hs-vcard" id="closing-venue-card">
+                  <h4>Venue</h4>
+                  <p id="closing-venue-name"></p>
+                  <p class="hs-vaddr" id="closing-venue-address"></p>
+                  <button type="button" class="hs-lnk hs-vlink" id="closing-map-btn">OPEN VENUE MAP ↗</button>
+                </div>
+                <div class="hs-flinks">
+                  <button type="button" class="hs-lnk" id="watch-again-btn">↻ WATCH AGAIN</button>
+                  <button type="button" class="hs-lnk" id="share-whatsapp-btn">Share on WhatsApp</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Layer C: Facade & 3D Swinging Wooden Doors (10% -> 18%) -->
+          <div class="hs-layer hs-facade" id="hs-facade">
+            <img id="facade-bg-img" src="./assets/scenes/facade.webp" alt="Heritage house facade" class="hs-bg" />
+            <div class="hs-ov hs-sign hs-fsign">
+              <span lang="te" id="door-sign-te">నిశ్చితార్థ వేదిక</span>
+            </div>
+            <div class="hs-ov hs-doorway">
+              <div class="hs-leaf hs-l" id="door-left"></div>
+              <div class="hs-leaf hs-r" id="door-right"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom HUD: Play/Pause & Progress Bar -->
+        <div class="hs-hud" id="hs-hud">
+          <button type="button" class="hs-playbtn" id="play-pause-btn" aria-label="Auto-play story">▶</button>
+          <div
+            class="hs-track"
+            id="scrub-track"
+            role="slider"
+            tabindex="0"
+            aria-label="Story progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div class="hs-track-rail">
+              <div class="hs-fill" id="scrub-fill"></div>
+            </div>
+            <div class="hs-thumb" id="scrub-thumb"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="./src/scripts/main.js"></script>
+  </body>
+</html>
