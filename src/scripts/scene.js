@@ -58,8 +58,8 @@ export function initStoryScene() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const em = vh * 0.01;
-    // Match the 16:9 aspect ratio of the regenerated scenes
-    sceneW = vh * (16 / 9);
+    // Match the 16:9 aspect ratio on portrait/mobile, and fill at least the full viewport width on widescreen
+    sceneW = Math.max(vw, vh * (16 / 9));
 
     if (streetEl) {
       streetEl.style.width = `${sceneW}px`;
