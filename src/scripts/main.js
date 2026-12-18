@@ -127,7 +127,7 @@ function hydrateStaticSections() {
         ? ['38%', '50%', '62%']
         : CONFIG.festivities.length === 4
           ? ['33.45%', '44.48%', '55.52%', '66.55%']
-          : ['20%', '35%', '50%', '65%', '80%'];
+          : ['31%', '43%', '55%', '67%', '79%'];
     bannersRow.innerHTML = CONFIG.festivities
       .map(
         (f, i) => `
