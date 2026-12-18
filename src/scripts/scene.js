@@ -58,7 +58,8 @@ export function initStoryScene() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const em = vh * 0.01;
-    sceneW = vh * 2.3571;
+    // Match the 16:9 aspect ratio of the regenerated scenes
+    sceneW = vh * (16 / 9);
 
     if (streetEl) {
       streetEl.style.width = `${sceneW}px`;
@@ -191,7 +192,10 @@ export function initStoryScene() {
     autoPlaying = true;
     lastAutoTime = 0;
     lenis.stop();
-    if (playPauseBtn) playPauseBtn.textContent = '❚❚';
+    if (playPauseBtn) {
+      playPauseBtn.textContent = '❚❚';
+      playPauseBtn.setAttribute('aria-label', 'Pause story');
+    }
     autoRaf = window.requestAnimationFrame(stepAutoPlay);
   }
 
@@ -199,9 +203,15 @@ export function initStoryScene() {
     if (!autoPlaying) return;
     autoPlaying = false;
     lastAutoTime = 0;
-    if (autoRaf) window.cancelAnimationFrame(autoRaf);
+    if (autoRaf) {
+      window.cancelAnimationFrame(autoRaf);
+      autoRaf = 0;
+    }
     lenis.start();
-    if (playPauseBtn) playPauseBtn.textContent = '▶';
+    if (playPauseBtn) {
+      playPauseBtn.textContent = '▶';
+      playPauseBtn.setAttribute('aria-label', 'Auto-play story');
+    }
   }
 
   function openCurtains(andPlay = false) {
@@ -342,7 +352,14 @@ export function initStoryScene() {
   }
 
   window.addEventListener('wheel', stopAutoPlay, { passive: true });
-  window.addEventListener('touchstart', stopAutoPlay, { passive: true });
+  window.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.target && e.target.closest && e.target.closest('#hs-hud')) return;
+      stopAutoPlay();
+    },
+    { passive: true }
+  );
 
   // Interactive progress bar scrubbing
   if (scrubTrack) {
