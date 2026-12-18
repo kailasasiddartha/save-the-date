@@ -107,11 +107,11 @@ export function initStoryScene() {
 
     const roomX = isWide ? sceneCenter(0, 0.5) : centerAt(0, 0.25);
     const coupleX = sceneCenter(1, 0.5);
-    const groomArchX = centerAt(1, 0.267 + 0.1617 * 0.5);
-    const brideArchX = centerAt(1, 0.5713 + 0.1617 * 0.5);
+    const groomArchX = centerAt(1, 0.305);
+    const brideArchX = centerAt(1, 0.695);
     const famHeadX = isWide ? sceneCenter(2, 0.5) : centerAt(2, 0.5);
-    const famGroomX = centerAt(2, 0.25);
-    const famBrideX = centerAt(2, 0.75);
+    const famGroomX = centerAt(2, 0.23);
+    const famBrideX = centerAt(2, 0.78);
     const polStartX = isWide ? clampInScene(3, centerAt(3, 0.35)) : centerAt(3, 0.2);
     const polEndX = isWide ? clampInScene(3, centerAt(3, 0.65)) : centerAt(3, 0.78);
     const festStartX = isWide ? clampInScene(4, centerAt(4, 0.4)) : centerAt(4, 0.31);
