@@ -796,8 +796,7 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 
 /* Scene 7: Closing Floral Card */
 .hs-final {
-  mask-image: linear-gradient(90deg, transparent, #000 16em);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16em);
+  background: var(--hs-paper);
 }
 
 .hs-finaltext {

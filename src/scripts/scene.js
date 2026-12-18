@@ -71,16 +71,18 @@ export function initStoryScene() {
     if (stripEl) {
       stripEl.style.fontSize = `${em}px`;
       const scenes = stripEl.querySelectorAll('.hs-scene');
+      const finalW = Math.max(sceneW, vw);
       scenes.forEach((sc, idx) => {
-        sc.style.width = `${sceneW}px`;
         if (idx < 6) {
+          sc.style.width = `${sceneW}px`;
           sc.style.left = `${idx * sceneW}px`;
         } else {
-          // Scene 7 overlaps Scene 6 by 16em with soft mask-image
-          sc.style.left = `${6 * sceneW - 16 * em}px`;
+          // Scene 7 always fills at least the full viewport width so Scene 6 never peeks in at the end
+          sc.style.width = `${finalW}px`;
+          sc.style.left = `${6 * sceneW}px`;
         }
       });
-      stripTotalW = 7 * sceneW - 16 * em;
+      stripTotalW = 6 * sceneW + finalW;
       stripEl.style.width = `${stripTotalW}px`;
     }
 
