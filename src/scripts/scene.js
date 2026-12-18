@@ -89,19 +89,19 @@ export function initStoryScene() {
     // Compute exact viewport-centered X offsets for every focal point (desktop & mobile)
     const maxStripX = Math.max(0, stripTotalW - vw);
     const centerAt = (sceneIdx, normX) => {
-      const baseLeft = sceneIdx < 6 ? sceneIdx * sceneW : 6 * sceneW - 16 * em;
+      const baseLeft = sceneIdx * sceneW;
       return clampStripX(baseLeft + normX * sceneW - vw * 0.5, maxStripX);
     };
 
     const isWide = vw >= vh * 1.25;
     const clampInScene = (sceneIdx, x) => {
-      const baseLeft = sceneIdx < 6 ? sceneIdx * sceneW : 6 * sceneW - 16 * em;
+      const baseLeft = sceneIdx * sceneW;
       const minX = baseLeft;
       const maxX = Math.max(baseLeft, baseLeft + sceneW - vw);
       return clampStripX(Math.max(minX, Math.min(maxX, x)), maxStripX);
     };
     const sceneCenter = (sceneIdx, normX = 0.5) => {
-      const baseLeft = sceneIdx < 6 ? sceneIdx * sceneW : 6 * sceneW - 16 * em;
+      const baseLeft = sceneIdx * sceneW;
       return clampInScene(sceneIdx, baseLeft + normX * sceneW - vw * 0.5);
     };
 
