@@ -211,7 +211,7 @@
           </div>
         </div>
 
-        <!-- Bottom HUD: Play/Pause & Progress Bar -->
+        <!-- Bottom HUD: Play/Pause, Progress Bar & Audio Toggle -->
         <div class="hs-hud" id="hs-hud">
           <button type="button" class="hs-playbtn" id="play-pause-btn" aria-label="Auto-play story">▶</button>
           <div
@@ -229,7 +229,11 @@
             </div>
             <div class="hs-thumb" id="scrub-thumb"></div>
           </div>
+          <button type="button" class="hs-playbtn hs-audiobtn" id="audio-toggle-btn" aria-label="Mute background music" aria-pressed="false">🔊</button>
         </div>
+        <audio id="bg-audio" loop preload="none">
+          <source src="./assets/audio/wedding-theme.mp3" type="audio/mpeg" />
+        </audio>
       </div>
     </div>
 

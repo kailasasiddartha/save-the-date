@@ -908,6 +908,14 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
   background: #FFFFFF;
   color: var(--hs-navy);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hs-audiobtn {
+  font-size: 0.9rem;
 }
 
 .hs-track {

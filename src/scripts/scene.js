@@ -37,8 +37,47 @@ export function initStoryScene() {
   const scrubFill = document.getElementById('scrub-fill');
   const scrubThumb = document.getElementById('scrub-thumb');
   const playPauseBtn = document.getElementById('play-pause-btn');
+  const audioToggleBtn = document.getElementById('audio-toggle-btn');
+  const bgAudio = document.getElementById('bg-audio');
   const watchAgainBtn = document.getElementById('watch-again-btn');
   const inviteTextEl = document.querySelector('.hs-invite');
+
+  let audioEnabled = true;
+  if (bgAudio) {
+    bgAudio.volume = 0.35;
+  }
+
+  function updateAudioUi() {
+    if (!audioToggleBtn) return;
+    const isPlaying = bgAudio && !bgAudio.paused && !bgAudio.muted;
+    audioToggleBtn.textContent = isPlaying ? '🔊' : '🔇';
+    audioToggleBtn.setAttribute('aria-label', isPlaying ? 'Mute background music' : 'Play background music');
+    audioToggleBtn.setAttribute('aria-pressed', String(!isPlaying));
+  }
+
+  function tryStartAudio() {
+    if (!bgAudio || !audioEnabled) return;
+    bgAudio.muted = false;
+    const p = bgAudio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(updateAudioUi).catch(() => updateAudioUi());
+    } else {
+      updateAudioUi();
+    }
+  }
+
+  audioToggleBtn?.addEventListener('click', () => {
+    if (!bgAudio) return;
+    if (bgAudio.paused || bgAudio.muted) {
+      audioEnabled = true;
+      bgAudio.muted = false;
+      bgAudio.play().then(updateAudioUi).catch(() => updateAudioUi());
+    } else {
+      audioEnabled = false;
+      bgAudio.pause();
+      updateAudioUi();
+    }
+  });
 
   const TOTAL_DURATION_SEC = 59; // ~1:00 full storybook playback (including curtain opening delay)
 
@@ -228,7 +267,10 @@ export function initStoryScene() {
     }
   }
 
-  openBtn?.addEventListener('click', () => openCurtains(true));
+  openBtn?.addEventListener('click', () => {
+    tryStartAudio();
+    openCurtains(true);
+  });
 
   function renderProgress(p) {
     const clampedP = Math.max(0, Math.min(1, p));
