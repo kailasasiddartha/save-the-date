@@ -103,7 +103,7 @@ export function initStoryScene() {
       return clampInScene(sceneIdx, baseLeft + normX * sceneW - vw * 0.5);
     };
 
-    const roomX = isWide ? sceneCenter(0, 0.5) : centerAt(0, 0.36);
+    const roomX = isWide ? sceneCenter(0, 0.5) : centerAt(0, 0.25);
     const coupleX = sceneCenter(1, 0.5);
     const groomArchX = centerAt(1, 0.267 + 0.1617 * 0.5);
     const brideArchX = centerAt(1, 0.5713 + 0.1617 * 0.5);

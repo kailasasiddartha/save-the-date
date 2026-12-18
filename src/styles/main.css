@@ -1031,7 +1031,7 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 @media (max-width: 768px) {
   .hs-cvc {
     width: min(92vw, 420px);
-    padding: 16px;
+    padding: 50vh 16px 24px;
   }
 
   .hs-cvnames {
