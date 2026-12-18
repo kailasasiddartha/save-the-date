@@ -100,8 +100,8 @@ img {
 .hs-cvc {
   position: relative;
   z-index: 2;
-  width: min(560px, 100%);
-  padding: 220px 24px 24px;
+  width: min(560px, 92vw);
+  padding: clamp(180px, 34svh, 280px) 24px 24px;
   text-align: center;
   transition: opacity 0.6s ease, transform 0.8s ease;
 }
@@ -1030,8 +1030,8 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
    ================================================================= */
 @media (max-width: 768px) {
   .hs-cvc {
-    width: min(92vw, 420px);
-    padding: 50vh 16px 24px;
+    width: min(92vw, 440px);
+    padding: clamp(220px, 48svh, 420px) 16px 24px;
   }
 
   .hs-cvnames {
