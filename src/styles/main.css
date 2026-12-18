@@ -408,10 +408,10 @@ img {
   left: 12%;
 }
 
-/* Groom side (Nizamabad) — aligned to real house entrance illustration */
+/* Groom side — real house facade already contains the carved wooden entrance door */
 body[data-side='groom'] .hs-fsign {
   left: 38.4%;
-  top: 10.0%;
+  top: 5.5%;
   width: 23.1%;
   height: 9.0%;
   background: transparent;
@@ -420,10 +420,7 @@ body[data-side='groom'] .hs-fsign {
 }
 
 body[data-side='groom'] .hs-doorway {
-  left: 40.3%;
-  top: 41.2%;
-  width: 19.4%;
-  height: 41.5%;
+  display: none;
 }
 
 body[data-side='groom'] .hs-leaf {
@@ -605,9 +602,9 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 .hs-pol {
   position: absolute;
   top: 38.4%;
-  width: 21em;
-  margin-left: -10.5em;
-  padding: 0.85em 0.85em 1.2em;
+  width: 11.5em;
+  margin-left: -5.75em;
+  padding: 0.5em 0.5em 0.75em;
   background: #FFFAF1;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
   transform-origin: 50% -1.4em;
@@ -622,10 +619,10 @@ body[data-side='groom'] .hs-leaf.hs-r::after {
 }
 
 .hs-pol .hs-cap {
-  margin: 0.45em 0 0;
+  margin: 0.35em 0 0;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.8em;
+  font-size: 1.15em;
   color: var(--hs-navy);
 }
 

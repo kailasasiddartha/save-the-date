@@ -90,44 +90,77 @@ export function initStoryScene() {
       return clampStripX(baseLeft + normX * sceneW - vw * 0.5, maxStripX);
     };
 
-    const roomX = centerAt(0, 0.36);
+    const isWide = vw >= vh * 1.25;
+    const clampInScene = (sceneIdx, x) => {
+      const baseLeft = sceneIdx < 6 ? sceneIdx * sceneW : 6 * sceneW - 16 * em;
+      const minX = baseLeft;
+      const maxX = Math.max(baseLeft, baseLeft + sceneW - vw);
+      return clampStripX(Math.max(minX, Math.min(maxX, x)), maxStripX);
+    };
+    const sceneCenter = (sceneIdx, normX = 0.5) => {
+      const baseLeft = sceneIdx < 6 ? sceneIdx * sceneW : 6 * sceneW - 16 * em;
+      return clampInScene(sceneIdx, baseLeft + normX * sceneW - vw * 0.5);
+    };
+
+    const roomX = isWide ? sceneCenter(0, 0.5) : centerAt(0, 0.36);
+    const coupleX = sceneCenter(1, 0.5);
     const groomArchX = centerAt(1, 0.267 + 0.1617 * 0.5);
     const brideArchX = centerAt(1, 0.5713 + 0.1617 * 0.5);
-    const famHeadX = centerAt(2, 0.5);
+    const famHeadX = isWide ? sceneCenter(2, 0.5) : centerAt(2, 0.5);
     const famGroomX = centerAt(2, 0.25);
     const famBrideX = centerAt(2, 0.75);
-    const polStartX = centerAt(3, 0.2);
-    const polEndX = centerAt(3, 0.78);
-    const festStartX = centerAt(4, 0.31);
-    const festEndX = centerAt(4, 0.73);
-    const mandapX = centerAt(5, 0.505);
-    const weddingInfoX = centerAt(5, 0.85);
+    const polStartX = isWide ? clampInScene(3, centerAt(3, 0.35)) : centerAt(3, 0.2);
+    const polEndX = isWide ? clampInScene(3, centerAt(3, 0.65)) : centerAt(3, 0.78);
+    const festStartX = isWide ? clampInScene(4, centerAt(4, 0.4)) : centerAt(4, 0.31);
+    const festEndX = isWide ? clampInScene(4, centerAt(4, 0.62)) : centerAt(4, 0.73);
+    const mandapX = isWide ? sceneCenter(5, 0.5) : centerAt(5, 0.505);
+    const weddingInfoX = isWide ? clampInScene(5, centerAt(5, 0.7)) : centerAt(5, 0.85);
     const finalX = maxStripX;
 
-    // 18% -> 100% normalized (u = 0..1) timeline stops matching mobile view demo.mp4
-    focalStops = [
-      [0.0, roomX],
-      [0.08, roomX],         // Hold in Room 1 while invite lines reveal
-      [0.14, groomArchX],    // Pan to Groom Arch
-      [0.21, groomArchX],    // Hold on Groom Arch
-      [0.26, brideArchX],    // Pan to Bride Arch
-      [0.33, brideArchX],    // Hold on Bride Arch
-      [0.37, famHeadX],      // Brief pause on Our Families
-      [0.41, famGroomX],     // Pan to Groom Family
-      [0.47, famGroomX],     // Hold on Groom Family
-      [0.51, famBrideX],     // Pan to Bride Family
-      [0.57, famBrideX],     // Hold on Bride Family
-      [0.61, polStartX],     // Enter Polaroids
-      [0.72, polEndX],       // Consistent pan across Polaroids
-      [0.75, festStartX],    // Enter Festivities
-      [0.84, festEndX],      // Pan across unrolling Festivities banners
-      [0.87, mandapX],       // Center on Grand Mandap
-      [0.92, mandapX],       // Hold on Grand Mandap
-      [0.94, weddingInfoX],  // Pan to Wedding Details & Map
-      [0.96, weddingInfoX],  // Hold on Wedding Details
-      [0.985, finalX],       // Glide to Closing Floral Card
-      [1.0, finalX],         // Hold centered on Closing Floral Card
-    ];
+    // 18% -> 100% normalized (u = 0..1) timeline stops
+    focalStops = isWide
+      ? [
+          [0.0, roomX],
+          [0.08, roomX],         // Hold centered on Room 1
+          [0.14, coupleX],       // Pan to Couple Arches
+          [0.25, coupleX],       // Hold cleanly centered on BOTH arches
+          [0.31, famHeadX],      // Pan to Our Families
+          [0.43, famHeadX],      // Hold cleanly centered on BOTH families
+          [0.49, polStartX],     // Enter Polaroids
+          [0.61, polEndX],       // Pan inside Polaroids scene
+          [0.65, festStartX],    // Enter Festivities
+          [0.81, festEndX],      // Slow readable pan across 5 banners
+          [0.86, festEndX],      // Extra hold so guests can read all 5 events
+          [0.89, mandapX],       // Center on Grand Mandap
+          [0.93, mandapX],       // Hold on Grand Mandap
+          [0.95, weddingInfoX],  // Pan to Wedding Details inside Mandap
+          [0.97, weddingInfoX],  // Hold on Wedding Details
+          [0.988, finalX],       // Glide to Closing Floral Card
+          [1.0, finalX],         // Hold centered on Closing Floral Card
+        ]
+      : [
+          [0.0, roomX],
+          [0.08, roomX],         // Hold in Room 1 while invite lines reveal
+          [0.14, groomArchX],    // Pan to Groom Arch
+          [0.21, groomArchX],    // Hold on Groom Arch
+          [0.26, brideArchX],    // Pan to Bride Arch
+          [0.33, brideArchX],    // Hold on Bride Arch
+          [0.37, famHeadX],      // Brief pause on Our Families
+          [0.41, famGroomX],     // Pan to Groom Family
+          [0.47, famGroomX],     // Hold on Groom Family
+          [0.51, famBrideX],     // Pan to Bride Family
+          [0.57, famBrideX],     // Hold on Bride Family
+          [0.61, polStartX],     // Enter Polaroids
+          [0.72, polEndX],       // Consistent pan across Polaroids
+          [0.75, festStartX],    // Enter Festivities
+          [0.84, festEndX],      // Pan across unrolling Festivities banners
+          [0.87, mandapX],       // Center on Grand Mandap
+          [0.92, mandapX],       // Hold on Grand Mandap
+          [0.94, weddingInfoX],  // Pan to Wedding Details & Map
+          [0.96, weddingInfoX],  // Hold on Wedding Details
+          [0.985, finalX],       // Glide to Closing Floral Card
+          [1.0, finalX],         // Hold centered on Closing Floral Card
+        ];
 
     return { vw, vh, em };
   }
@@ -268,8 +301,8 @@ export function initStoryScene() {
     const banners = stripEl?.querySelectorAll('.hs-banner');
     if (banners?.length) {
       banners.forEach((b, idx) => {
-        const startP = 0.755 + idx * 0.018;
-        const bt = Math.max(0, Math.min(1, (clampedP - startP) / 0.026));
+        const startP = 0.71 + idx * 0.018;
+        const bt = Math.max(0, Math.min(1, (clampedP - startP) / 0.028));
         b.style.transform = `scaleY(${(0.15 + bt * 0.85).toFixed(3)})`;
       });
     }

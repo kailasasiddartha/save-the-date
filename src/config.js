@@ -4,7 +4,7 @@
  */
 export const CONFIG = {
   // "engagement" | "wedding"
-  ceremonyMode: 'engagement',
+  ceremonyMode: 'wedding',
   // "groom" (Nizamabad) | "bride" (Medak)
   defaultSide: 'groom',
 
@@ -67,14 +67,14 @@ export const CONFIG = {
   familyPhoto: './assets/people/family.jpg',
 
   displayDate: {
-    en: 'Monday, December 28, 2026',
-    te: 'సోమవారం, డిసెంబర్ 28, 2026',
+    en: 'Sunday, February 21, 2027',
+    te: 'ఆదివారం, ఫిబ్రవరి 21, 2027',
   },
   muhurtham: {
     en: 'Muhurtham / Timing to be announced',
     te: 'ముహూర్తం త్వరలో తెలియజేయబడును',
   },
-  countdownTarget: '2026-12-28T09:00:00+05:30',
+  countdownTarget: '2027-02-21T09:00:00+05:30',
 
   venue: {
     enName: 'Venue to be announced',
@@ -89,14 +89,14 @@ export const CONFIG = {
     { img: './assets/people/family.jpg', caption: 'Two Families Together' },
     { img: './assets/scenes/g1.webp', caption: 'Pocharam & Ali Sagar Dusk' },
     { img: './assets/scenes/g3.webp', caption: 'Together Forever' },
-    { img: './assets/scenes/g5.webp', caption: 'Save the Date • Dec 28' },
+    { img: './assets/scenes/g5.webp', caption: 'Save the Date • Feb 21' },
   ],
 
   festivities: [
     {
       teTitle: 'నిశ్చితార్థం',
       enTitle: 'Engagement',
-      date: 'Mon, Dec 28, 2026',
+      date: 'To be announced',
       venue: 'Venue to be announced',
     },
     {
@@ -114,7 +114,7 @@ export const CONFIG = {
     {
       teTitle: 'వివాహం',
       enTitle: 'Marriage',
-      date: 'To be announced',
+      date: 'Sun, Feb 21, 2027',
       venue: 'To be announced',
     },
     {
@@ -126,8 +126,8 @@ export const CONFIG = {
   ],
 
   calendar: {
-    startIso: '2026-12-28T09:00:00+05:30',
-    endIso: '2026-12-28T13:00:00+05:30',
+    startIso: '2027-02-21T09:00:00+05:30',
+    endIso: '2027-02-21T13:00:00+05:30',
     filename: 'dheeraj-varsha-save-the-date.ics',
   },
 };
