@@ -87,7 +87,7 @@ export const CONFIG = {
     { img: './assets/people/groom.png', caption: 'Dheeraj' },
     { img: './assets/people/bride.jpg', caption: 'Sri Varsha' },
     { img: './assets/people/family.jpg', caption: 'Two Families Together' },
-    { img: './assets/scenes/g1.webp', caption: 'Pocharam & Ali Sagar Dusk' },
+    { img: './assets/scenes/g4.webp', caption: 'Pocharam & Ali Sagar Dusk' },
     { img: './assets/scenes/g3.webp', caption: 'Together Forever' },
     { img: './assets/scenes/g5.webp', caption: 'Save the Date • Feb 21' },
   ],
