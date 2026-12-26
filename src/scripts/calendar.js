@@ -14,22 +14,25 @@ export function startIstCountdown(targetIso) {
 
   const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
 
+  const last = { d: '', h: '', m: '', s: '' };
+
   const tick = () => {
     const diff = Math.max(0, targetMs - Date.now());
     const totalSec = Math.floor(diff / 1000);
-    const days = Math.floor(totalSec / 86400);
-    const hours = Math.floor((totalSec % 86400) / 3600);
-    const minutes = Math.floor((totalSec % 3600) / 60);
-    const seconds = totalSec % 60;
+    const days = String(Math.floor(totalSec / 86400));
+    const hours = pad(Math.floor((totalSec % 86400) / 3600));
+    const minutes = pad(Math.floor((totalSec % 3600) / 60));
+    const seconds = pad(totalSec % 60);
 
-    daysEl.textContent = String(days);
-    hoursEl.textContent = pad(hours);
-    minutesEl.textContent = pad(minutes);
-    secondsEl.textContent = pad(seconds);
+    if (days !== last.d) { daysEl.textContent = days; last.d = days; }
+    if (hours !== last.h) { hoursEl.textContent = hours; last.h = hours; }
+    if (minutes !== last.m) { minutesEl.textContent = minutes; last.m = minutes; }
+    if (seconds !== last.s) { secondsEl.textContent = seconds; last.s = seconds; }
   };
 
   tick();
-  window.setInterval(tick, 1000);
+  const id = window.setInterval(tick, 1000);
+  return () => window.clearInterval(id);
 }
 
 function formatUtcIcsDate(isoString) {
@@ -62,6 +65,7 @@ export function downloadCalendarIcs(config) {
     ? `${config.venue.enName} (${config.googleMapsUrl})`
     : config.venue.enName;
 
+  const descriptionNote = config.venue.enNote || config.venue.enAddress || '';
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -69,14 +73,19 @@ export function downloadCalendarIcs(config) {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    'UID:dheeraj-varsha-20261228@savethedate',
+    'UID:dheeraj-varsha-20270221@savethedate',
     `DTSTAMP:${formatUtcIcsDate(new Date().toISOString())}`,
     `DTSTART:${formatUtcIcsDate(config.calendar.startIso)}`,
     `DTEND:${formatUtcIcsDate(config.calendar.endIso)}`,
     `SUMMARY:${escapeIcsText(title)}`,
-    `DESCRIPTION:${escapeIcsText(`${config.displayDate.en} — ${config.venue.enNote}`)}`,
+    `DESCRIPTION:${escapeIcsText(descriptionNote ? `${config.displayDate.en} — ${descriptionNote}` : config.displayDate.en)}`,
     `LOCATION:${escapeIcsText(location)}`,
     'STATUS:CONFIRMED',
+    'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeIcsText(`Reminder: ${title}`)}`,
+    'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
   ];

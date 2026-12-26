@@ -36,7 +36,7 @@ export const CONFIG = {
     landmarkLabel: 'Nizamabad Killa & Turmeric Heritage',
     parentsLine: 'Konda Family',
     roomParentsLine: 'S/o Santhosh Konda & Sarala Konda',
-    photo: './assets/people/groom.png',
+    photo: './assets/people/groom-opt.webp',
     familyMembers: [
       { role: 'Father', name: 'Santhosh Konda' },
       { role: 'Mother', name: 'Sarala Konda' },
@@ -47,24 +47,26 @@ export const CONFIG = {
   },
 
   bride: {
-    enName: 'Dacha Sri Varsha Gupta',
+    enName: 'Dacha Sri Varsha',
     shortName: 'Sri Varsha',
-    teName: 'దాచ శ్రీ వర్ష గుప్త',
+    teName: 'దాచ శ్రీ వర్ష',
     enRole: 'The Bride',
     teRole: 'వధువు',
     districtEn: 'Medak',
     districtTe: 'మెదక్',
     landmarkLabel: 'Medak Fort (Methuku Durgam)',
     parentsLine: 'Dacha Family',
-    photo: './assets/people/bride.jpg',
+    roomParentsLine: 'D/o Dacha Gangaraju & Dacha Gyaneshwari',
+    photo: './assets/people/bride-opt.webp',
     familyMembers: [
-      { role: 'Family', name: 'Dacha Family' },
+      { role: 'Father', name: 'Dacha Gangaraju' },
+      { role: 'Mother', name: 'Dacha Gyaneshwari' },
     ],
     contactName: 'Dacha Family',
     phone: '', // Optional e.g. '+919876543210'
   },
 
-  familyPhoto: './assets/people/family.jpg',
+  familyPhoto: './assets/people/family-clean.webp',
 
   displayDate: {
     en: 'Sunday, February 21, 2027',
@@ -84,11 +86,11 @@ export const CONFIG = {
   },
 
   moments: [
-    { img: './assets/people/groom.png', caption: 'Dheeraj' },
-    { img: './assets/people/bride.jpg', caption: 'Sri Varsha' },
-    { img: './assets/people/family.jpg', caption: 'Two Families Together' },
-    { img: './assets/scenes/g4.webp', caption: 'Pocharam & Ali Sagar Dusk' },
-    { img: './assets/scenes/g3.webp', caption: 'Together Forever' },
+    { img: './assets/people/groom-opt.webp', caption: 'Dheeraj' },
+    { img: './assets/people/bride-opt.webp', caption: 'Sri Varsha' },
+    { img: './assets/people/family-clean.webp', caption: 'Two Families Together', wide: true },
+    { img: './assets/scenes/g4.webp', caption: 'Dusk by the Steps' },
+    { img: './assets/scenes/g3.webp', caption: 'Looking Ahead Together' },
     { img: './assets/scenes/g5.webp', caption: 'Save the Date • Feb 21' },
   ],
 

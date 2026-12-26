@@ -4,19 +4,37 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const TARGET_VOLUME = 0.35;
+const TOTAL_DURATION_SEC = 58; // Smooth ~1 minute storybook journey
+
+function clamp01(v) {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function easeCos(t) {
+  return 0.5 - 0.5 * Math.cos(Math.PI * clamp01(t));
+}
+
+function easeOutCubic(t) {
+  const x = 1 - clamp01(t);
+  return 1 - x * x * x;
+}
+
 /**
- * Exact 1em = 1vh horizontal panoramic engine modeled 1:1 on the mobile & desktop demo:
- * - Click OPEN INVITATION -> curtains split and auto-play begins (~1:00 total)
- * - 0% -> 10%: Street pan + doorway hold
- * - 10% -> 18%: Facade crossfade, 3D doorway leaves rotateY(±102deg), zoom into Room 1
- * - 18% -> 100%: Consistent horizontal pan with viewport-centered holds on every focal scene
+ * Silky-smooth horizontal panoramic engine (1em = 1vh coordinate system):
+ * - Click Open Invitation -> floral curtains split & auto-play glides smoothly
+ * - 0% -> 10%: Heritage street pan + gentle approach
+ * - 10% -> 18%: Facade transition -> Groom golden doorway zoom OR Bride 3D wooden double-doors swing
+ * - 18% -> 100%: Viewport-centered panoramic flow across all 7 hand-painted scenes
  */
 export function initStoryScene() {
   const isTouch = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const lenis = new Lenis({
-    duration: 1.05,
+    duration: prefersReduced ? 0.2 : 1.0,
     easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-    smoothWheel: !isTouch,
+    smoothWheel: !isTouch && !prefersReduced,
     syncTouch: false,
   });
 
@@ -28,6 +46,7 @@ export function initStoryScene() {
   const streetEl = document.getElementById('hs-street');
   const swipeCue = document.getElementById('swipe-cue');
   const facadeEl = document.getElementById('hs-facade');
+  const doorGlowEl = document.querySelector('.hs-door-glow');
   const stripEl = document.getElementById('hs-strip');
   const skyEl = document.getElementById('hs-sky');
   const doorLeft = document.getElementById('door-left');
@@ -36,23 +55,54 @@ export function initStoryScene() {
   const scrubTrack = document.getElementById('scrub-track');
   const scrubFill = document.getElementById('scrub-fill');
   const scrubThumb = document.getElementById('scrub-thumb');
+  const sceneLabelEl = document.getElementById('scene-label');
   const playPauseBtn = document.getElementById('play-pause-btn');
   const audioToggleBtn = document.getElementById('audio-toggle-btn');
   const bgAudio = document.getElementById('bg-audio');
   const watchAgainBtn = document.getElementById('watch-again-btn');
-  const inviteTextEl = document.querySelector('.hs-invite');
 
+  // Cached scene overlay nodes for smooth micro-reveals
+  const inviteTextEl = document.querySelector('.hs-invite');
+  const famHeadEl = document.querySelector('.hs-famhead');
+  const famLeftEl = document.getElementById('family-box-left');
+  const famRightEl = document.getElementById('family-box-right');
+  const weddingInfoEl = document.querySelector('.hs-wedding');
+  const finalTextEl = document.querySelector('.hs-finaltext');
+  let bannerEls = [];
+
+  // Smooth Audio Controller with fade-in / fade-out
   let audioEnabled = true;
+  let audioFadeRaf = 0;
+
   if (bgAudio) {
-    bgAudio.volume = 0.35;
+    bgAudio.volume = 0;
   }
 
   function updateAudioUi() {
     if (!audioToggleBtn) return;
-    const isPlaying = bgAudio && !bgAudio.paused && !bgAudio.muted;
-    audioToggleBtn.textContent = isPlaying ? '🔊' : '🔇';
+    const isPlaying = Boolean(bgAudio && !bgAudio.paused && !bgAudio.muted);
+    audioToggleBtn.classList.toggle('is-muted', !isPlaying);
     audioToggleBtn.setAttribute('aria-label', isPlaying ? 'Mute background music' : 'Play background music');
     audioToggleBtn.setAttribute('aria-pressed', String(!isPlaying));
+  }
+
+  function fadeAudioTo(targetVol, durationMs, onDone) {
+    if (!bgAudio) return;
+    if (audioFadeRaf) window.cancelAnimationFrame(audioFadeRaf);
+    const startVol = bgAudio.volume;
+    const startTime = performance.now();
+
+    const step = (now) => {
+      const t = clamp01((now - startTime) / durationMs);
+      bgAudio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * easeOutCubic(t)));
+      if (t < 1) {
+        audioFadeRaf = window.requestAnimationFrame(step);
+      } else {
+        audioFadeRaf = 0;
+        onDone?.();
+      }
+    };
+    audioFadeRaf = window.requestAnimationFrame(step);
   }
 
   function tryStartAudio() {
@@ -60,9 +110,13 @@ export function initStoryScene() {
     bgAudio.muted = false;
     const p = bgAudio.play();
     if (p && typeof p.then === 'function') {
-      p.then(updateAudioUi).catch(() => updateAudioUi());
+      p.then(() => {
+        updateAudioUi();
+        fadeAudioTo(TARGET_VOLUME, 750);
+      }).catch(() => updateAudioUi());
     } else {
       updateAudioUi();
+      fadeAudioTo(TARGET_VOLUME, 750);
     }
   }
 
@@ -71,23 +125,46 @@ export function initStoryScene() {
     if (bgAudio.paused || bgAudio.muted) {
       audioEnabled = true;
       bgAudio.muted = false;
-      bgAudio.play().then(updateAudioUi).catch(() => updateAudioUi());
+      bgAudio
+        .play()
+        .then(() => {
+          updateAudioUi();
+          fadeAudioTo(TARGET_VOLUME, 500);
+        })
+        .catch(() => updateAudioUi());
     } else {
       audioEnabled = false;
-      bgAudio.pause();
-      updateAudioUi();
+      fadeAudioTo(0, 260, () => {
+        bgAudio.pause();
+        updateAudioUi();
+      });
     }
   });
 
-  const TOTAL_DURATION_SEC = 59; // ~1:00 full storybook playback (including curtain opening delay)
+  // Pause audio gracefully if tab is hidden? Only lower volume? Actually keep natural pause on hide & resume on show if user enabled it
+  document.addEventListener('visibilitychange', () => {
+    if (!bgAudio || !audioEnabled) return;
+    if (document.hidden && !bgAudio.paused) {
+      bgAudio.pause();
+    } else if (!document.hidden && root?.classList.contains('hs-open') && bgAudio.paused) {
+      bgAudio.play().then(updateAudioUi).catch(() => {});
+    }
+  });
 
+  // Stage & timeline state
+  let activeSide = document.body.getAttribute('data-side') || 'groom';
   let sceneW = 0;
   let stripTotalW = 0;
+  let maxScrollY = 1;
   let autoPlaying = false;
   let autoRaf = 0;
   let lastAutoTime = 0;
   let currentProgress = 0;
+  let lastRenderedP = -1;
+  let lastLabel = '';
   let focalStops = [];
+
+  const petalsController = initMandapPetals(document.getElementById('petals-canvas'), prefersReduced);
 
   function clampStripX(x, maxStripX) {
     return Math.max(0, Math.min(maxStripX, x));
@@ -97,14 +174,13 @@ export function initStoryScene() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const em = vh * 0.01;
-    // Match the 16:9 aspect ratio on portrait/mobile, and fill at least the full viewport width on widescreen
     sceneW = Math.max(vw, vh * (16 / 9));
 
     if (streetEl) {
       streetEl.style.width = `${sceneW}px`;
     }
     if (facadeEl) {
-      facadeEl.style.width = `${vh * 1.7917}px`;
+      facadeEl.style.width = `${vh * (1344 / 756)}px`;
       facadeEl.style.fontSize = `${em}px`;
     }
     if (stripEl) {
@@ -116,21 +192,17 @@ export function initStoryScene() {
           sc.style.width = `${sceneW}px`;
           sc.style.left = `${idx * sceneW}px`;
         } else {
-          // Scene 7 always fills at least the full viewport width so Scene 6 never peeks in at the end
           sc.style.width = `${finalW}px`;
           sc.style.left = `${6 * sceneW}px`;
         }
       });
       stripTotalW = 6 * sceneW + finalW;
       stripEl.style.width = `${stripTotalW}px`;
+      bannerEls = Array.from(stripEl.querySelectorAll('.hs-banner'));
     }
 
-    // Compute exact viewport-centered X offsets for every focal point (desktop & mobile)
     const maxStripX = Math.max(0, stripTotalW - vw);
-    const centerAt = (sceneIdx, normX) => {
-      const baseLeft = sceneIdx * sceneW;
-      return clampStripX(baseLeft + normX * sceneW - vw * 0.5, maxStripX);
-    };
+    const centerAt = (sceneIdx, normX) => clampStripX(sceneIdx * sceneW + normX * sceneW - vw * 0.5, maxStripX);
 
     const isWide = vw >= vh * 1.25;
     const clampInScene = (sceneIdx, x) => {
@@ -139,78 +211,81 @@ export function initStoryScene() {
       const maxX = Math.max(baseLeft, baseLeft + sceneW - vw);
       return clampStripX(Math.max(minX, Math.min(maxX, x)), maxStripX);
     };
-    const sceneCenter = (sceneIdx, normX = 0.5) => {
-      const baseLeft = sceneIdx * sceneW;
-      return clampInScene(sceneIdx, baseLeft + normX * sceneW - vw * 0.5);
-    };
+    const sceneCenter = (sceneIdx, normX = 0.5) => clampInScene(sceneIdx, sceneIdx * sceneW + normX * sceneW - vw * 0.5);
 
-    const roomX = isWide ? sceneCenter(0, 0.5) : centerAt(0, 0.25);
+    const roomX = isWide ? sceneCenter(0, 0.5) : clampInScene(0, centerAt(0, 0.26));
     const coupleX = sceneCenter(1, 0.5);
-    const groomArchX = centerAt(1, 0.305);
-    const brideArchX = centerAt(1, 0.695);
-    const famHeadX = isWide ? sceneCenter(2, 0.5) : centerAt(2, 0.5);
-    const famGroomX = centerAt(2, 0.23);
-    const famBrideX = centerAt(2, 0.78);
-    const polStartX = isWide ? clampInScene(3, centerAt(3, 0.35)) : centerAt(3, 0.2);
-    const polEndX = isWide ? clampInScene(3, centerAt(3, 0.65)) : centerAt(3, 0.78);
-    const festStartX = isWide ? clampInScene(4, centerAt(4, 0.4)) : centerAt(4, 0.31);
-    const festEndX = isWide ? clampInScene(4, centerAt(4, 0.62)) : centerAt(4, 0.73);
-    const mandapX = isWide ? sceneCenter(5, 0.5) : centerAt(5, 0.505);
-    const weddingInfoX = isWide ? clampInScene(5, centerAt(5, 0.7)) : centerAt(5, 0.85);
+    const groomArchX = clampInScene(1, centerAt(1, 0.305));
+    const brideArchX = clampInScene(1, centerAt(1, 0.695));
+    const famHeadX = sceneCenter(2, 0.5);
+    const famGroomX = clampInScene(2, centerAt(2, 0.23));
+    const famBrideX = clampInScene(2, centerAt(2, 0.78));
+    const polStartX = isWide ? clampInScene(3, centerAt(3, 0.35)) : clampInScene(3, centerAt(3, 0.19));
+    const polEndX = isWide ? clampInScene(3, centerAt(3, 0.65)) : clampInScene(3, centerAt(3, 0.80));
+    const festStartX = isWide ? clampInScene(4, centerAt(4, 0.4)) : clampInScene(4, centerAt(4, 0.31));
+    const festEndX = isWide ? clampInScene(4, centerAt(4, 0.62)) : clampInScene(4, centerAt(4, 0.74));
+    const mandapX = isWide ? sceneCenter(5, 0.5) : clampInScene(5, centerAt(5, 0.40));
+    const weddingInfoX = clampInScene(5, centerAt(5, 0.78));
     const finalX = centerAt(6, 0.5);
 
-    // 18% -> 100% normalized (u = 0..1) timeline stops
     focalStops = isWide
       ? [
           [0.0, roomX],
-          [0.08, roomX],         // Hold centered on Room 1
-          [0.14, coupleX],       // Pan to Couple Arches
-          [0.25, coupleX],       // Hold cleanly centered on BOTH arches
-          [0.31, famHeadX],      // Pan to Our Families
-          [0.43, famHeadX],      // Hold cleanly centered on BOTH families
-          [0.49, polStartX],     // Enter Polaroids
-          [0.61, polEndX],       // Pan inside Polaroids scene
-          [0.65, festStartX],    // Enter Festivities
-          [0.81, festEndX],      // Slow readable pan across 5 banners
-          [0.86, festEndX],      // Extra hold so guests can read all 5 events
-          [0.89, mandapX],       // Center on Grand Mandap
-          [0.93, mandapX],       // Hold on Grand Mandap
-          [0.95, weddingInfoX],  // Pan to Wedding Details inside Mandap
-          [0.97, weddingInfoX],  // Hold on Wedding Details
-          [0.988, finalX],       // Glide to Closing Floral Card
-          [1.0, finalX],         // Hold centered on Closing Floral Card
+          [0.085, roomX],
+          [0.145, coupleX],
+          [0.26, coupleX],
+          [0.32, famHeadX],
+          [0.44, famHeadX],
+          [0.50, polStartX],
+          [0.62, polEndX],
+          [0.66, festStartX],
+          [0.80, festEndX],
+          [0.85, festEndX],
+          [0.885, mandapX],
+          [0.925, mandapX],
+          [0.948, weddingInfoX],
+          [0.968, weddingInfoX],
+          [0.986, finalX],
+          [1.0, finalX],
         ]
       : [
           [0.0, roomX],
-          [0.08, roomX],         // Hold in Room 1 while invite lines reveal
-          [0.14, groomArchX],    // Pan to Groom Arch
-          [0.21, groomArchX],    // Hold on Groom Arch
-          [0.26, brideArchX],    // Pan to Bride Arch
-          [0.33, brideArchX],    // Hold on Bride Arch
-          [0.37, famHeadX],      // Brief pause on Our Families
-          [0.41, famGroomX],     // Pan to Groom Family
-          [0.47, famGroomX],     // Hold on Groom Family
-          [0.51, famBrideX],     // Pan to Bride Family
-          [0.57, famBrideX],     // Hold on Bride Family
-          [0.61, polStartX],     // Enter Polaroids
-          [0.72, polEndX],       // Consistent pan across Polaroids
-          [0.75, festStartX],    // Enter Festivities
-          [0.84, festEndX],      // Pan across unrolling Festivities banners
-          [0.87, mandapX],       // Center on Grand Mandap
-          [0.92, mandapX],       // Hold on Grand Mandap
-          [0.94, weddingInfoX],  // Pan to Wedding Details & Map
-          [0.96, weddingInfoX],  // Hold on Wedding Details
-          [0.985, finalX],       // Glide to Closing Floral Card
-          [1.0, finalX],         // Hold centered on Closing Floral Card
+          [0.08, roomX],
+          [0.135, groomArchX],
+          [0.21, groomArchX],
+          [0.255, brideArchX],
+          [0.33, brideArchX],
+          [0.37, famHeadX],
+          [0.41, famGroomX],
+          [0.47, famGroomX],
+          [0.51, famBrideX],
+          [0.57, famBrideX],
+          [0.61, polStartX],
+          [0.72, polEndX],
+          [0.75, festStartX],
+          [0.84, festEndX],
+          [0.87, mandapX],
+          [0.915, mandapX],
+          [0.938, weddingInfoX],
+          [0.962, weddingInfoX],
+          [0.984, finalX],
+          [1.0, finalX],
         ];
 
+    maxScrollY = Math.max(1, document.documentElement.scrollHeight - vh);
     return { vw, vh, em };
   }
 
   let dims = layoutStage();
+  let resizeTimer = 0;
   window.addEventListener('resize', () => {
-    dims = layoutStage();
-    ScrollTrigger.refresh();
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      dims = layoutStage();
+      ScrollTrigger.refresh();
+      maxScrollY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      renderProgress(currentProgress, true);
+    }, 60);
   });
 
   function getStripXAt(u) {
@@ -220,9 +295,7 @@ export function initStoryScene() {
       const [u1, x1] = focalStops[i + 1];
       if (u <= u1) {
         if (Math.abs(x1 - x0) < 0.5) return x0;
-        const local = Math.max(0, Math.min(1, (u - u0) / (u1 - u0)));
-        const eased = 0.5 - 0.5 * Math.cos(Math.PI * local); // Smooth sine ease
-        return x0 + (x1 - x0) * eased;
+        return x0 + (x1 - x0) * easeCos((u - u0) / (u1 - u0));
       }
     }
     return focalStops[focalStops.length - 1][1];
@@ -234,7 +307,7 @@ export function initStoryScene() {
     lastAutoTime = 0;
     lenis.stop();
     if (playPauseBtn) {
-      playPauseBtn.textContent = '❚❚';
+      playPauseBtn.classList.add('is-playing');
       playPauseBtn.setAttribute('aria-label', 'Pause story');
     }
     autoRaf = window.requestAnimationFrame(stepAutoPlay);
@@ -250,7 +323,7 @@ export function initStoryScene() {
     }
     lenis.start();
     if (playPauseBtn) {
-      playPauseBtn.textContent = '▶';
+      playPauseBtn.classList.remove('is-playing');
       playPauseBtn.setAttribute('aria-label', 'Auto-play story');
     }
   }
@@ -258,11 +331,11 @@ export function initStoryScene() {
   function openCurtains(andPlay = false) {
     if (root && !root.classList.contains('hs-open')) {
       root.classList.add('hs-open');
-      window.setTimeout(() => root.classList.add('hs-gone'), 1400);
-      if (andPlay) {
-        window.setTimeout(() => startAutoPlay(), 750);
+      window.setTimeout(() => root.classList.add('hs-gone'), prefersReduced ? 100 : 1200);
+      if (andPlay && !prefersReduced) {
+        window.setTimeout(() => startAutoPlay(), 620);
       }
-    } else if (andPlay && !autoPlaying) {
+    } else if (andPlay && !autoPlaying && !prefersReduced) {
       startAutoPlay();
     }
   }
@@ -272,73 +345,133 @@ export function initStoryScene() {
     openCurtains(true);
   });
 
-  function renderProgress(p) {
-    const clampedP = Math.max(0, Math.min(1, p));
+  function applyReveal(el, t, translateY = 14) {
+    if (!el) return;
+    const e = easeOutCubic(t);
+    el.style.opacity = e.toFixed(3);
+    const y = (1 - e) * translateY;
+    // Keep existing horizontal centering translateX(-50%) cleanly
+    if (el === famLeftEl || el === famRightEl || el === finalTextEl) {
+      el.style.transform = `translate3d(-50%, calc(-50% + ${y.toFixed(1)}px), 0)`;
+    } else {
+      el.style.transform = `translate3d(-50%, ${y.toFixed(1)}px, 0)`;
+    }
+  }
+
+  function updateSceneLabel(p) {
+    if (!sceneLabelEl) return;
+    let label = 'Welcome';
+    if (p >= 0.175) {
+      // Derive label from the ACTUAL viewport-centered scene index on the strip
+      const u = (p - 0.18) / 0.82;
+      const stripCenterX = getStripXAt(Math.max(0, u)) + dims.vw * 0.5;
+      const sceneIdx = Math.max(0, Math.min(6, Math.floor(stripCenterX / Math.max(1, sceneW))));
+      const names = ['The Invite', 'The Couple', 'Families', 'Moments', 'Festivities', 'Shubh Vivah', 'With Love'];
+      label = names[sceneIdx];
+    } else if (p >= 0.088) {
+      label = 'Welcome Home';
+    }
+    if (label !== lastLabel) {
+      lastLabel = label;
+      sceneLabelEl.textContent = label;
+    }
+  }
+
+  function renderProgress(p, force = false) {
+    const clampedP = clamp01(p);
+    if (!force && Math.abs(clampedP - lastRenderedP) < 0.00005) return;
+    lastRenderedP = clampedP;
     currentProgress = clampedP;
+
     if (scrubFill) scrubFill.style.transform = `scaleX(${clampedP.toFixed(4)})`;
     if (scrubThumb) scrubThumb.style.left = `${(clampedP * 100).toFixed(2)}%`;
     if (scrubTrack) scrubTrack.setAttribute('aria-valuenow', String(Math.round(clampedP * 100)));
+    updateSceneLabel(clampedP);
     if (clampedP > 0.004) openCurtains(false);
 
     const { vw, vh } = dims;
-    const facadeW = vh * 1.7917;
+    const facadeW = vh * (1344 / 756);
     const streetPanMax = Math.max(0, sceneW - vw);
 
     if (swipeCue) {
-      swipeCue.style.opacity = clampedP < 0.07 ? '1' : '0';
+      swipeCue.style.opacity = clampedP < 0.065 ? '1' : '0';
     }
 
-    // 1. Street layer (0% -> 11% with smooth pan + doorway pause)
+    // 1. Layer A — Street pan (0% -> 10.8%)
     if (streetEl) {
-      if (clampedP <= 0.11) {
-        const u = Math.min(1, clampedP / 0.095);
-        // Smooth pan to center of doorway (0.50 * sceneW - vw * 0.5), then gentle zoom
+      if (clampedP <= 0.112) {
+        streetEl.style.visibility = 'visible';
+        const u = Math.min(1, clampedP / 0.096);
         const targetPan = Math.min(streetPanMax, Math.max(0, sceneW * 0.5 - vw * 0.5));
-        const panU = Math.min(1, u / 0.82);
-        const panEased = 0.5 - 0.5 * Math.cos(Math.PI * panU);
-        const panX = -panEased * targetPan;
-        const sc = 1 + Math.max(0, (u - 0.82) / 0.18) * 0.25;
-        const streetOp = clampedP <= 0.088 ? 1 : Math.max(0, 1 - (clampedP - 0.088) / 0.022);
+        const panU = Math.min(1, u / 0.8);
+        const panX = -easeCos(panU) * targetPan;
+        const sc = 1 + Math.max(0, (u - 0.8) / 0.2) * 0.22;
+        const streetOp = clampedP <= 0.088 ? 1 : clamp01(1 - (clampedP - 0.088) / 0.024);
         streetEl.style.opacity = streetOp.toFixed(3);
         streetEl.style.transform = `translate3d(${panX.toFixed(2)}px, 0, 0) scale(${sc.toFixed(4)})`;
         if (skyEl) {
-          skyEl.style.opacity = String(Math.max(0, 1 - u * 1.25));
+          const skyOp = clamp01(1 - u * 1.3);
+          skyEl.style.opacity = skyOp.toFixed(3);
+          skyEl.style.transform = `translate3d(-50%, ${(-u * 18).toFixed(1)}px, 0)`;
         }
       } else {
         streetEl.style.opacity = '0';
+        streetEl.style.visibility = 'hidden';
       }
     }
 
-    // 2. Facade & 3D doors layer (8.8% -> 18.2%)
+    // 2. Layer C — Facade & Doorway transition (8.8% -> 18.4%)
     if (facadeEl) {
-      if (clampedP >= 0.088 && clampedP <= 0.182) {
-        const u = Math.max(0, Math.min(1, (clampedP - 0.092) / 0.088));
-        const centerFacadeX = (vw - facadeW) * 0.5;
-        const fScale = u < 0.42 ? 0.96 + (u / 0.42) * 0.06 : 1.02 + ((u - 0.42) / 0.58) * 1.15;
-        const fY = u < 0.42 ? 0 : -((u - 0.42) / 0.58) * vh * 0.42;
-        const fX = centerFacadeX - (fScale - 1) * facadeW * 0.5;
+      if (clampedP >= 0.086 && clampedP <= 0.186) {
+        facadeEl.style.visibility = 'visible';
+        const u = clamp01((clampedP - 0.09) / 0.09);
+        const isGroom = activeSide === 'groom';
+        const fadeIn = clampedP < 0.104 ? (clampedP - 0.086) / 0.018 : 1;
+        const fadeOut = clampedP > 0.168 ? clamp01(1 - (clampedP - 0.168) / 0.018) : 1;
 
-        const fadeIn = clampedP < 0.104 ? (clampedP - 0.088) / 0.016 : 1;
-        const fadeOut = clampedP > 0.168 ? Math.max(0, 1 - (clampedP - 0.168) / 0.014) : 1;
+        // Smooth camera zoom targeting the REAL entrance doorway center of each house!
+        const doorNormX = isGroom ? 0.418 : 0.50;
+        const doorNormY = isGroom ? 0.74 : 0.63;
+        const zoomU = u < 0.36 ? 0 : easeCos((u - 0.36) / 0.64);
+        const fScale = 1.0 + Math.min(1, u / 0.36) * 0.04 + zoomU * (isGroom ? 2.15 : 1.35);
+
+        const baseCenterX = (vw - facadeW) * 0.5;
+        const targetScreenX = vw * 0.5;
+        const targetScreenY = vh * 0.5;
+        const doorOffsetX = doorNormX * facadeW;
+        const doorOffsetY = doorNormY * vh;
+
+        const fX = baseCenterX * (1 - zoomU) + (targetScreenX - doorOffsetX * fScale) * zoomU - (fScale - 1) * facadeW * 0.5 * (1 - zoomU);
+        const fY = (targetScreenY - doorOffsetY * fScale) * zoomU;
+
         facadeEl.style.opacity = Math.min(fadeIn, fadeOut).toFixed(3);
         facadeEl.style.transform = `translate3d(${fX.toFixed(2)}px, ${fY.toFixed(2)}px, 0) scale(${fScale.toFixed(4)})`;
 
-        const leafT = Math.min(1, Math.max(0, (u - 0.16) / 0.42));
-        const angle = leafT * 102;
-        if (doorLeft) doorLeft.style.transform = `rotateY(-${angle.toFixed(2)}deg)`;
-        if (doorRight) doorRight.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+        if (isGroom) {
+          if (doorGlowEl) {
+            const gOp = easeOutCubic((u - 0.18) / 0.55);
+            doorGlowEl.style.opacity = gOp.toFixed(3);
+            doorGlowEl.style.transform = `translate(-50%, -50%) scale(${(0.8 + gOp * 0.9).toFixed(3)})`;
+          }
+        } else {
+          const leafT = easeOutCubic((u - 0.14) / 0.44);
+          const angle = leafT * 104;
+          if (doorLeft) doorLeft.style.transform = `rotateY(-${angle.toFixed(2)}deg)`;
+          if (doorRight) doorRight.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+        }
       } else {
         facadeEl.style.opacity = '0';
+        facadeEl.style.visibility = 'hidden';
       }
     }
 
-    // 3. Horizontal 7-scene strip
+    // 3. Layer B — Horizontal 7-Scene Panoramic Strip
     if (stripEl) {
       if (clampedP < 0.18) {
-        const u = Math.max(0, Math.min(1, (clampedP - 0.1) / 0.08));
-        const stripScale = 1.22 - u * 0.22;
+        const u = clamp01((clampedP - 0.098) / 0.082);
+        const stripScale = 1.18 - easeOutCubic(u) * 0.18;
         const baseX = getStripXAt(0);
-        stripEl.style.transform = `translate3d(${(-baseX - (stripScale - 1) * vw * 0.5).toFixed(2)}px, ${(-(stripScale - 1) * vh * 0.16).toFixed(2)}px, 0) scale(${stripScale.toFixed(4)})`;
+        stripEl.style.transform = `translate3d(${(-baseX - (stripScale - 1) * vw * 0.5).toFixed(2)}px, ${(-(stripScale - 1) * vh * 0.14).toFixed(2)}px, 0) scale(${stripScale.toFixed(4)})`;
       } else {
         const u = (clampedP - 0.18) / 0.82;
         const stripX = getStripXAt(u);
@@ -346,20 +479,27 @@ export function initStoryScene() {
       }
     }
 
-    // 4. Subtle Room 1 text reveal & Banner unroll
-    if (inviteTextEl) {
-      const reveal = Math.max(0, Math.min(1, (clampedP - 0.165) / 0.05));
-      inviteTextEl.style.opacity = reveal.toFixed(3);
+    // 4. Staggered Scene Typography Reveals
+    applyReveal(inviteTextEl, (clampedP - 0.155) / 0.055, 16);
+    applyReveal(famHeadEl, (clampedP - 0.40) / 0.055, 14);
+    applyReveal(famLeftEl, (clampedP - 0.42) / 0.055, 14);
+    applyReveal(famRightEl, (clampedP - 0.435) / 0.055, 14);
+    applyReveal(weddingInfoEl, (clampedP - 0.865) / 0.045, 14);
+    applyReveal(finalTextEl, (clampedP - 0.958) / 0.025, 14);
+
+    // 5. Crisp non-distorting Banner Unroll via GPU clip-path
+    if (bannerEls.length) {
+      for (let idx = 0; idx < bannerEls.length; idx++) {
+        const startP = 0.69 + idx * 0.017;
+        const bt = easeOutCubic((clampedP - startP) / 0.038);
+        const bottomInset = (1 - bt) * 88;
+        bannerEls[idx].style.clipPath = `inset(0 0 ${bottomInset.toFixed(2)}% 0)`;
+        bannerEls[idx].style.opacity = Math.min(1, bt * 1.4).toFixed(3);
+      }
     }
 
-    const banners = stripEl?.querySelectorAll('.hs-banner');
-    if (banners?.length) {
-      banners.forEach((b, idx) => {
-        const startP = 0.71 + idx * 0.018;
-        const bt = Math.max(0, Math.min(1, (clampedP - startP) / 0.028));
-        b.style.transform = `scaleY(${(0.15 + bt * 0.85).toFixed(3)})`;
-      });
-    }
+    // 6. Smart Petals Canvas — ONLY animates while near the Grand Mandap scene!
+    petalsController.setActive(clampedP >= 0.74 && clampedP <= 0.99);
   }
 
   ScrollTrigger.create({
@@ -372,8 +512,9 @@ export function initStoryScene() {
     onUpdate: (self) => renderProgress(self.progress),
   });
 
-  renderProgress(0);
-  initMandapPetals(document.getElementById('petals-canvas'));
+  // Update cached maxScrollY right after ScrollTrigger injects pin-spacer
+  maxScrollY = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  renderProgress(0, true);
 
   function stepAutoPlay(now) {
     if (!autoPlaying) return;
@@ -381,17 +522,14 @@ export function initStoryScene() {
     const dt = Math.min(0.05, (now - lastAutoTime) / 1000);
     lastAutoTime = now;
 
-    const maxY = document.documentElement.scrollHeight - window.innerHeight;
-    const currentY = window.scrollY;
-    if (currentY >= maxY - 2) {
+    const nextP = clamp01(currentProgress + dt / TOTAL_DURATION_SEC);
+    window.scrollTo(0, nextP * maxScrollY);
+    renderProgress(nextP);
+
+    if (nextP >= 0.9999) {
       stopAutoPlay();
       return;
     }
-
-    const speedPxPerSec = maxY / TOTAL_DURATION_SEC;
-    const nextY = Math.min(maxY, currentY + speedPxPerSec * dt);
-    window.scrollTo(0, nextY);
-    ScrollTrigger.update();
     autoRaf = window.requestAnimationFrame(stepAutoPlay);
   }
 
@@ -405,18 +543,28 @@ export function initStoryScene() {
     { passive: true }
   );
 
-  // Interactive progress bar scrubbing
+  // Keyboard Space toggles play/pause smoothly when story is open
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && root?.classList.contains('hs-open')) {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'A') return;
+      e.preventDefault();
+      if (autoPlaying) stopAutoPlay();
+      else startAutoPlay();
+    }
+  });
+
+  // Interactive progress bar scrubbing (smooth direct render + scroll sync)
   if (scrubTrack) {
     let dragging = false;
     const scrubFromClientX = (clientX) => {
       const rect = scrubTrack.getBoundingClientRect();
       if (!rect.width) return;
-      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = clamp01((clientX - rect.left) / rect.width);
       openCurtains(false);
       stopAutoPlay();
-      window.scrollTo(0, ratio * maxY);
-      ScrollTrigger.update();
+      window.scrollTo(0, ratio * maxScrollY);
+      renderProgress(ratio);
     };
 
     scrubTrack.addEventListener('pointerdown', (e) => {
@@ -444,10 +592,9 @@ export function initStoryScene() {
       stopAutoPlay();
       openCurtains(false);
       const delta = e.key === 'ArrowRight' ? 0.03 : -0.03;
-      const nextP = Math.max(0, Math.min(1, currentProgress + delta));
-      const maxY = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo(0, nextP * maxY);
-      ScrollTrigger.update();
+      const nextP = clamp01(currentProgress + delta);
+      window.scrollTo(0, nextP * maxScrollY);
+      renderProgress(nextP);
     });
   }
 
@@ -462,52 +609,87 @@ export function initStoryScene() {
 
   watchAgainBtn?.addEventListener('click', () => {
     stopAutoPlay();
-    lenis.scrollTo(0, { duration: 1.2 });
+    lenis.scrollTo(0, { duration: 1.25 });
   });
 
-  return { lenis };
+  return {
+    lenis,
+    refreshSide(side) {
+      activeSide = side;
+      renderProgress(currentProgress, true);
+    },
+  };
 }
 
-function initMandapPetals(canvas) {
-  if (!canvas) return;
+function initMandapPetals(canvas, prefersReduced) {
+  if (!canvas || prefersReduced) {
+    return { setActive() {} };
+  }
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) {
+    return { setActive() {} };
+  }
 
   let w = 0;
   let h = 0;
+  let active = false;
+  let rafId = 0;
+  let lastT = 0;
   const petals = [];
 
+  const COLORS = [
+    'rgba(229, 185, 92, 0.88)', // gold
+    'rgba(235, 138, 62, 0.82)', // marigold
+    'rgba(235, 126, 140, 0.78)', // rose
+    'rgba(250, 210, 125, 0.72)', // soft saffron
+  ];
+
   function resize() {
-    w = canvas.clientWidth || 1200;
-    h = canvas.clientHeight || 800;
-    canvas.width = w;
-    canvas.height = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = canvas.clientWidth || window.innerWidth;
+    h = canvas.clientHeight || window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     petals.length = 0;
-    for (let i = 0; i < 28; i++) {
-      const isGold = i % 2 === 0;
+    const count = w < 640 ? 22 : 34;
+    for (let i = 0; i < count; i++) {
       petals.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        rx: isGold ? 3 : 4.5,
-        ry: isGold ? 2 : 2.8,
-        vy: 0.5 + Math.random() * 0.7,
-        vx: (Math.random() - 0.5) * 0.5,
+        rx: 2.8 + Math.random() * 2.2,
+        ry: 1.8 + Math.random() * 1.4,
+        vy: 28 + Math.random() * 34, // px/sec (frame-rate independent!)
+        swayAmp: 12 + Math.random() * 18,
+        swayFreq: 0.7 + Math.random() * 0.9,
+        phase: Math.random() * Math.PI * 2,
         rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.03,
-        color: isGold ? 'rgba(229, 185, 92, 0.85)' : 'rgba(235, 130, 145, 0.78)',
+        vRot: (Math.random() - 0.5) * 1.9,
+        color: COLORS[i % COLORS.length],
       });
     }
   }
 
-  function loop() {
+  function frame(now) {
+    if (!active || document.hidden) {
+      rafId = 0;
+      lastT = 0;
+      return;
+    }
+    if (!lastT) lastT = now;
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    const sec = now * 0.001;
+
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < petals.length; i++) {
       const p = petals[i];
-      p.y += p.vy;
-      p.x += p.vx;
-      p.rot += p.vRot;
-      if (p.y > h + 10) {
-        p.y = -10;
+      p.y += p.vy * dt;
+      p.x += Math.sin(sec * p.swayFreq + p.phase) * p.swayAmp * dt;
+      p.rot += p.vRot * dt;
+      if (p.y > h + 14) {
+        p.y = -14;
         p.x = Math.random() * w;
       }
       ctx.save();
@@ -519,10 +701,30 @@ function initMandapPetals(canvas) {
       ctx.fill();
       ctx.restore();
     }
-    window.requestAnimationFrame(loop);
+    rafId = window.requestAnimationFrame(frame);
   }
+
+  function setActive(next) {
+    if (next === active) return;
+    active = next;
+    if (active && !rafId && !document.hidden) {
+      lastT = 0;
+      rafId = window.requestAnimationFrame(frame);
+    } else if (!active && rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+      ctx.clearRect(0, 0, w, h);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (active && !document.hidden && !rafId) {
+      lastT = 0;
+      rafId = window.requestAnimationFrame(frame);
+    }
+  });
 
   resize();
   window.addEventListener('resize', resize);
-  window.requestAnimationFrame(loop);
+  return { setActive };
 }
